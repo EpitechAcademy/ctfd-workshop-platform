@@ -102,7 +102,7 @@ instances:
   - name: santa
     port: 9082
     content: content/santa_shooter
-    source: kevin-cazal/santa_shooter_subject
+    source: EpitechAcademy/santa_shooter_subject
 
   # Multi-subject composition: Shell RPG gates Shell 1, both on one v86 dist.
   - name: discover-linux
@@ -151,7 +151,7 @@ instances:
     host: self.santa.ealab.duckdns.org
     port: 9087
     content: content/santa_shooter
-    source: kevin-cazal/santa_shooter_subject
+    source: EpitechAcademy/santa_shooter_subject
     mode: self_serve
 
   - name: self-discover-linux

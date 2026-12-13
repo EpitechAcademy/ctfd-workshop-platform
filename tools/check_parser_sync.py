@@ -9,7 +9,7 @@ parser** (docs/CONTENT_CONVENTION.md §3.9). Subject repos lint against
 own `tools/ws_parser.py`. Two copies means the promise holds only as long as
 somebody keeps them identical, so make the divergence loud instead.
 
-Canonical copy: https://github.com/kevin-cazal/workshop-content-tools
+Canonical copy: https://github.com/EpitechAcademy/workshop-content-tools
 
 Fix a mismatch by copying in whichever direction is correct — usually develop
 here, then push the file to workshop-content-tools and pin subject repos to the
@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-RAW = ("https://raw.githubusercontent.com/kevin-cazal/workshop-content-tools/"
+RAW = ("https://raw.githubusercontent.com/EpitechAcademy/workshop-content-tools/"
        "{ref}/ws_parser.py")
 LOCAL = Path(__file__).parent / "ws_parser.py"
 

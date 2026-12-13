@@ -6283,6 +6283,18 @@ repositories under our old links.
   while the same requests from a newer client on the same IP kept working. `_get` reports it as
   `GitHub answered 429`. A sync that fails this way heals at the next one, and if the old name
   ever stops redirecting, the fix on the sync page is to type the new name.
+- **Five repositories had already moved from `kevin-cazal` into the organization**:
+  `santa_shooter_subject`, `tic80-web-editor_runtime`, `miniasm_runtime`,
+  `pacman-ghost-ai_runtime` and `workshop-content-tools`. GitHub redirects them, so nothing had
+  failed. But the runtimes' CIs publish under `ghcr.io/${{ github.repository }}`, so since their
+  move every build has gone to the organization's namespace. The `ghcr.io/kevin-cazal/` copies
+  that `deploy/k8s/` and `tools/build_runtime.sh` still named were frozen at the move: on
+  2026-12-13 each one's `latest` had another digest than the organization's. `jump-k3s` was not
+  affected, because it names the runtimes under the organization, so its rename covers them. The
+  `santa` and `self-santa` lines of `deploy/instances.yaml` also named the old repository: on
+  every `setup`, `provision.py` would have written it back over the name the sync page had
+  healed. All of these now use the organization's names. The other `kevin-cazal` repositories
+  have not moved and keep their names. §14 and §21 keep the owner they had when written.
 - **Dated sections keep the old names.** §31, §50 and §51 cite `Manta-Epitech-Academy/jump#…` as
   they were written. They are records of a moment, not links to follow to work. Everything else uses
   the new names: README, CLAUDE.md, the docs, `docker-compose.yml` and

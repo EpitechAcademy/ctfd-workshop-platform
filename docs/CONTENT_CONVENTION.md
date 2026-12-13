@@ -1,7 +1,7 @@
 # Workshop content convention — proposal
 
 Status: implemented. **Published**, without the references to this repository's private design
-docs, at [kevin-cazal/workshop-content-tools](https://github.com/kevin-cazal/workshop-content-tools),
+docs, at [EpitechAcademy/workshop-content-tools](https://github.com/EpitechAcademy/workshop-content-tools),
 together with `ws_parser.py` and a reusable GitHub Actions workflow subject repos call.
 
 That published `ws_parser.py` and `tools/ws_parser.py` here must stay identical — it is what makes

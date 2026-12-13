@@ -12,13 +12,13 @@ components:
 # Pin per session: the runtimes' CIs publish :latest and :<sha> on every push
 # to main, and a session should not change under its participants.
 images:
-  - name: ghcr.io/kevin-cazal/tic80-web-editor_runtime
+  - name: ghcr.io/epitechacademy/tic80-web-editor_runtime
     newTag: CHANGE
   - name: ghcr.io/kevin-cazal/shell-rpg
     newTag: CHANGE
-  - name: ghcr.io/kevin-cazal/miniasm_runtime
+  - name: ghcr.io/epitechacademy/miniasm_runtime
     newTag: CHANGE
-  - name: ghcr.io/kevin-cazal/pacman-ghost-ai_runtime
+  - name: ghcr.io/epitechacademy/pacman-ghost-ai_runtime
     newTag: CHANGE
 patches:
   - path: ingress-patch.yml

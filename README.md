@@ -98,12 +98,12 @@ that was deployed. Authored answers are committed only GPG-encrypted.
 
 | Subject | Runtime |
 |---|---|
-| [pypong_subject](https://github.com/kevin-cazal/pypong_subject) | [tic80-web-editor_runtime](https://github.com/kevin-cazal/tic80-web-editor_runtime) |
-| [santa_shooter_subject](https://github.com/kevin-cazal/santa_shooter_subject) | [tic80-web-editor_runtime](https://github.com/kevin-cazal/tic80-web-editor_runtime) |
-| [pacman-ghost-ai_subject](https://github.com/kevin-cazal/pacman-ghost-ai_subject) | [pacman-ghost-ai_runtime](https://github.com/kevin-cazal/pacman-ghost-ai_runtime) |
+| [pypong_subject](https://github.com/kevin-cazal/pypong_subject) | [tic80-web-editor_runtime](https://github.com/EpitechAcademy/tic80-web-editor_runtime) |
+| [santa_shooter_subject](https://github.com/EpitechAcademy/santa_shooter_subject) | [tic80-web-editor_runtime](https://github.com/EpitechAcademy/tic80-web-editor_runtime) |
+| [pacman-ghost-ai_subject](https://github.com/kevin-cazal/pacman-ghost-ai_subject) | [pacman-ghost-ai_runtime](https://github.com/EpitechAcademy/pacman-ghost-ai_runtime) |
 | [shell-rpg_subject](https://github.com/kevin-cazal/shell-rpg_subject) | [shell-rpg_runtime](https://github.com/kevin-cazal/shell-rpg_runtime) (v86) |
 | [shell-1_subject](https://github.com/kevin-cazal/shell-1_subject) | [shell-rpg_runtime](https://github.com/kevin-cazal/shell-rpg_runtime) (v86) |
-| [miniasm_subject](https://github.com/kevin-cazal/miniasm_subject) | [miniasm_runtime](https://github.com/kevin-cazal/miniasm_runtime) |
+| [miniasm_subject](https://github.com/kevin-cazal/miniasm_subject) | [miniasm_runtime](https://github.com/EpitechAcademy/miniasm_runtime) |
 | [back2epitech-icebreaking_subject](https://github.com/kevin-cazal/back2epitech-icebreaking_subject) | none |
 | [back2epitech-dataset_subject](https://github.com/kevin-cazal/back2epitech-dataset_subject) | none |
 | [back2epitech-akinator_subject](https://github.com/kevin-cazal/back2epitech-akinator_subject) | none |
