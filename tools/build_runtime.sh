@@ -117,7 +117,9 @@ case "$RUNTIME_ID" in
     # Territoire (subject ASM_workshop): the arena where two assembly programs
     # paint one memory. Plain ES modules, no bundler and no vendored library:
     # the repo root is the site and every URL is relative.
-    SOURCE="https://github.com/Manta-Epitech-Academy/asm-arena_runtime.git"
+    # Sous kevin-cazal le 13/12/2026 (le jeton gh de la machine ne crée pas dans
+    # l'organisation) ; à transférer vers Manta-Epitech-Academy, GitHub garde la redirection.
+    SOURCE="https://github.com/kevin-cazal/asm-arena_runtime.git"
     PREPARE="true"
     STATIC_EXCLUDE=(.git .github node_modules tests package.json README.md)
     ;;
