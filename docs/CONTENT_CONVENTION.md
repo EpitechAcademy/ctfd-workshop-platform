@@ -250,7 +250,7 @@ Fields (all optional — an empty `<!-- ws: type: exercise -->` is a valid minim
 | `obs` | observable ids from `ref_comp` (`slug.N`) | none |
 | `topology` | on `type: chapter`: `linear` \| `free`. A document is one or the other, never both (§3.11) | `linear` |
 | `requires` | explicit prerequisite ids, for cross-chapter gating | previous sibling (linear) / chapter entry (free) |
-| `optional` | on `type: exercise`: bonus work — unlocks with its neighbours, gates nothing, **counts towards no progress counter** (its `points` are still paid, in CTFd and in Jump) | `false` |
+| `optional` | on `type: exercise`: bonus work — unlocks with its neighbours, gates nothing, **counts towards no progress counter** (its `points` are still paid, in CTFd and in Jump). Jump still lists it with the other steps of its part, marked as a bonus | `false` |
 | `review` | instructor-led only: `non_blocking` \| `blocking` — whether an unreviewed submission gates progression (§3.5) | `non_blocking` |
 | `rewards` | open object for future extensions (badges, …) | none |
 
@@ -1131,6 +1131,11 @@ exercise outside any chapter is linear: three steps written before a free chapte
 document mixed. Put the free chapter in a document of its own, as Santa Shooter does with its
 bootstrap (`starter1.md`) and its project (`partie2.md`). Two free chapters in one document are
 fine, and so are two linear ones.
+
+**A free challenge's title is an achievement.** Jump lists the challenges of a free part by their
+title and lights each one the talent validates, like a collection to complete. So the title names
+what the talent made: « Implémenter un boss », « Ciel étoilé », not « Étape 3 : le boss ». A
+linear step's title can stay a step title: Jump shows that part as a count of steps.
 
 **`optional: true`** marks bonus work. It unlocks like its neighbours and can be done at any
 point after that, but it **gates nothing** — the next step reaches past it — and it **counts
