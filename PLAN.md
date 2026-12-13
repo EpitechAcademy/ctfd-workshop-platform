@@ -6279,9 +6279,17 @@ and no title.
   and `totalSteps`, and outside any per-part counter Jump draws, by the rule the page counts
   with (`progress.counts`). Its value is in `points`, because CTFd pays it (§57.2). In a free part
   an optional challenge is still a challenge: akinator's bonus part is four optional ones.
-- **The closing step of a free part** is listed with `free: false`. Acknowledging it is the
-  participant saying they are done (CONTENT_CONVENTION §3.11), not a challenge. Jump draws its
-  board from the `free` steps, so « 3 défis réussis » never counts « Fin de l'atelier ».
+- **A free part's steps that are not its challenges** are listed with `free: false`. The sync
+  marks free only the exercises of a free chapter (`resolve_prerequisites`), so that is:
+  - its closing step: acknowledging it is the participant saying they are done
+    (CONTENT_CONVENTION §3.11), not a challenge;
+  - a quiz, hosted by a challenge or standing alone: it checks what a challenge taught;
+  - the subject's introduction, when the sync folds it into this part (a subject of one part,
+    or an advanced subject of a workshop).
+
+  Jump draws its board from the `free` steps, so « 3 défis réussis » never counts « Fin de
+  l'atelier », a quiz, or the introduction. `free: false` says "not a challenge", nothing more:
+  Jump cannot take it for "the closing step".
 - **A part is linear or free, never both** (the rule Edouard and Kevin set). It is caught before
   it reaches an instance: `ws_parser._lint_topologies` refuses a document whose exercises sit in
   both topologies, and an exercise outside any chapter is linear. The sync lints first, so such

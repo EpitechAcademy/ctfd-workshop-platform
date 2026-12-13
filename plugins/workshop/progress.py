@@ -173,9 +173,10 @@ def parts_for_user(user_id):
       title     what the participant reads on the page.
       solved    from the same memoized reader as the counters.
       optional  bonus work: listed, outside every counter, paid in `points`.
-      free      one of the challenges of a free chapter. In a free part the
-                closing step is listed too, with `free: false`: it is the
-                participant saying they are done, not a challenge.
+      free      one of the challenges of a free chapter. A free part also
+                lists the steps that are not challenges, with `free: false`:
+                its closing step, its quizzes, and the subject's introduction
+                when the sync folded it into this part (PLAN.md §74.2).
 
     A pure note is left out: it is reading, never solved, counted nowhere.
     So is a hidden row: it belongs to a content this instance no longer
