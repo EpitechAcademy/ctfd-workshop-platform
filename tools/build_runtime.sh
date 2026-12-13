@@ -112,6 +112,15 @@ case "$RUNTIME_ID" in
     # /runtime/<id>/<version>/ as anywhere else.
     SOURCE="https://github.com/Manta-Epitech-Academy/voxel-world_runtime.git"
     ;;
+  asm-arena)
+    KIND="static"
+    # Territoire (subject ASM_workshop): the arena where two assembly programs
+    # paint one memory. Plain ES modules, no bundler and no vendored library:
+    # the repo root is the site and every URL is relative.
+    SOURCE="https://github.com/Manta-Epitech-Academy/asm-arena_runtime.git"
+    PREPARE="true"
+    STATIC_EXCLUDE=(.git .github node_modules tests package.json README.md)
+    ;;
   *)
     echo "unknown runtime '$RUNTIME_ID' — add a case here" >&2
     exit 2

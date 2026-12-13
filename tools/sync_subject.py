@@ -420,6 +420,8 @@ TOKEN_SCHEMES = {
     # voxel-world_runtime embed.js; its tests/check.py pins the same values.
     # `id` is the step number, 1 to 7.
     "voxel-world": {"message": "voxel-world:{id}", "flag": "monde{{{digest}}}"},
+    # asm-arena_runtime js/platform.js; `id` is the bot number, 1 to 3.
+    "asm-arena": {"message": "asm-arena:{id}", "flag": "arene{{{digest}}}"},
 }
 
 
