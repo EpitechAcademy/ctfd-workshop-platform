@@ -110,7 +110,7 @@ case "$RUNTIME_ID" in
     # like tic80. Its vite.config.js sets `base: "./"`, so VITE_BASE is not
     # needed — every URL in the dist is relative and works under
     # /runtime/<id>/<version>/ as anywhere else.
-    SOURCE="https://github.com/Manta-Epitech-Academy/voxel-world_runtime.git"
+    SOURCE="https://github.com/EpitechAcademy/voxel-world_runtime.git"
     ;;
   *)
     echo "unknown runtime '$RUNTIME_ID' — add a case here" >&2
