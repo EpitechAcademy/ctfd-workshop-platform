@@ -57,12 +57,12 @@ services:
       - mirror-local:/srv/mirror
 
   ctfd:
-    # Built from Manta-Epitech-Academy/ctfd-custom (master) by that repo's own
+    # Built from EpitechAcademy/ctfd-custom (master) by that repo's own
     # CI, which feeds off its own workshop_platform submodule to bake this
     # plugin, its vendored deps, and tools/ into the image. The same image the
     # cluster runs, so an instance here runs production's CTFd core. Private to
     # the organisation: `docker login ghcr.io` once before the first pull.
-    image: ghcr.io/manta-epitech-academy/ctfd-custom:latest
+    image: ghcr.io/epitechacademy/ctfd-custom:latest
     restart: unless-stopped
     ports:
       # Loopback by default: on a public host the published port would
@@ -100,7 +100,7 @@ services:
       - ${WS_DATA:-./.data}/CTFd/logs:/var/log/CTFd
       - ${WS_DATA:-./.data}/CTFd/uploads:/var/uploads
       # CTFd code comes from the pulled image (built and published by
-      # Manta-Epitech-Academy/ctfd-custom's own CI). No checkout mount here: a
+      # EpitechAcademy/ctfd-custom's own CI). No checkout mount here: a
       # read-only /opt/CTFd would prevent creating the mountpoint for the
       # plugin overlay below.
       # Workshop plugin overlaid into the image's plugins dir (PLAN.md §4):

@@ -703,7 +703,7 @@ sync page — the example overlay carries it.
 ## The `ctfd-standalone` test image
 
 The `standalone` branch of ctfd-custom builds
-`ghcr.io/manta-epitech-academy/ctfd-standalone`, beside production's image and
+`ghcr.io/epitechacademy/ctfd-standalone`, beside production's image and
 with the same workflow (`ghcr-publish.yml`). The branch is `master` with two
 differences: its `workshop_platform` submodule points at the branch of this
 repository that carries the way in without Jump (PLAN.md §59 to §68), and its
@@ -774,7 +774,7 @@ in.
   access to any checkout, and no way to push. Editing content still happens in
   the subject repo on your machine.
 - **Unauthenticated GitHub allows 60 requests an hour per IP.** A sync costs two
-  for a subject and five for a workshop of two submodules. Ten instances syncing
+  for a subject and eight for a workshop of two submodules. Ten instances syncing
   in a loop would hit it; nothing else will.
 - **Renaming a content slug orphans a challenge**, solves and all — the sync
   keys on the Topic `ws:<subject>:<slug>`. Rename the Topic first, do not

@@ -6348,3 +6348,82 @@ On two throwaway local instances built from ctfd-custom with this checkout:
 
 - Jump reading `parts`: that is #583.
 - `phase2_validate.py` end to end: its instance half still syncs `content/pypong`, absent here.
+
+## 75. The move to EpitechAcademy (2026-12-13)
+
+Issue #104. The `Manta-Epitech-Academy` organization became `EpitechAcademy`. It is a rename, not
+a transfer: `ctfd-custom` keeps repository id 1256293615 and its owner id is still 201575976,
+which `orgs/EpitechAcademy` now answers. GitHub redirects the old repository URLs, but the old
+name is free, and whoever registers it ends every redirect at once and serves their own
+repositories under our old links.
+
+- **The image follows the organization.** `ghcr-publish.yml` names it `vars.GHCR_IMAGE_NAME` or
+  else `ghcr.io/${GITHUB_REPOSITORY@L}`. The 30/11 run expanded `elif [ -n "" ]`, so the variable
+  is set neither on the repository nor on the organization, and the next `master` build publishes
+  `ghcr.io/epitechacademy/ctfd-custom`. The variable stays unset. Pinning the old name through it
+  was never an option: nobody can push into the namespace of an organization that no longer
+  exists.
+- **GHCR does not redirect.** The packages moved with the rename, and the old namespace is not
+  served. On the same day, an anonymous pull of the public runtimes answered 200 under
+  `epitechacademy/` and 403 under `manta-epitech-academy/`. The private `ctfd-custom` could not be
+  probed without `read:packages`, but nothing suggests GHCR treats it differently. So the risk was
+  not, as first feared, a `restart-k3s` that silently restarts on the old image. It was a pull
+  failure on the next pod start, from `restart-k3s`, a node reboot or an eviction, because
+  `jump-k3s` still named every image under `ghcr.io/manta-epitech-academy/`: CTFd, the runtimes
+  and Jump's own. Jump's CI already derives the owner, and its 2026-12-13 build pushed
+  `ghcr.io/epitechacademy/jump-sveltekit:dev`, which the cluster was not pulling.
+  `jump-sf-worker` and `jump-games` hardcode the old `IMAGE_NAME` in their workflows, so they need
+  the same rename on their side.
+- **The cluster side is DevOps', not this repository's.** `jump-k3s` is theirs to change, and the
+  rename there was left to them: CTFd, the runtimes and Jump's images. This repository's side can
+  merge on its own, because nothing in it is deployed by a merge. What has to wait is the **next
+  submodule bump of `ctfd-custom`**: it publishes under the new name and its `restart-k3s` asks
+  every CTFd deployment to pull. Until `jump-k3s` names the new image, that pull fails. The
+  deployments set no strategy, so a single replica rolls with `maxUnavailable` 0: the old pods
+  keep serving, the new ones stay in `ImagePullBackOff`, and `rollout status` fails the job
+  after 300 s per instance. So the order is:
+  1. DevOps checks that `ghcr.io/epitechacademy/ctfd-custom:latest` exists (the rename moved the
+     existing tags with the package), renames the images in `jump-k3s` and applies it.
+  2. Only then, the next `ctfd-custom` bump. Nothing in `ctfd-custom` itself changes: its
+     submodule URL is relative and it never named the organization.
+
+  Until step 1, a CTFd pod that restarts for any other reason (a node reboot, an eviction) can
+  fail to come back up.
+- **A source repository that GitHub renamed heals on the next sync.** `resolve_ref` now returns
+  the repository's current name next to the sha. That name is the one in the commit's `url`, so
+  it costs no extra request. `materialize` uses it for every later call and logs
+  `moved on GitHub: A -> B`. The sync page then stores the new name as the instance's
+  `workshop_source`, but only when the job synced the stored source. That covers the instances
+  this checkout cannot see, the k3s ones set by hand on their sync page, without anyone auditing
+  their databases before the old name is taken. A `workshop.yaml` entry is the wrapper
+  repository's file, not the instance's, so it gets a note in the log and the import goes on
+  under the new name. A submodule pin is resolved the same way, since `.gitmodules` is text the
+  wrapper wrote, possibly before a rename. That is one more request per pinned subject: a workshop
+  of two submodules now costs 8 requests against the 60 an hour of §26.6, not 6. (§26.6 says 5:
+  it counted one request short, since the wrapper takes 2 and each subject took 2.)
+- **GitHub throttles the image's client before the hourly quota.** While checking this, the
+  image's Python client got `429 This endpoint is temporarily being throttled` with 40 of its 60
+  requests left. It came first on the old and lowercase names and then on the canonical one,
+  while the same requests from a newer client on the same IP kept working. `_get` reports it as
+  `GitHub answered 429`. A sync that fails this way heals at the next one, and if the old name
+  ever stops redirecting, the fix on the sync page is to type the new name.
+- **Five repositories had already moved from `kevin-cazal` into the organization**:
+  `santa_shooter_subject`, `tic80-web-editor_runtime`, `miniasm_runtime`,
+  `pacman-ghost-ai_runtime` and `workshop-content-tools`. GitHub redirects them, so nothing had
+  failed. But the runtimes' CIs publish under `ghcr.io/${{ github.repository }}`, so since their
+  move every build has gone to the organization's namespace. The `ghcr.io/kevin-cazal/` copies
+  that `deploy/k8s/` and `tools/build_runtime.sh` still named were frozen at the move: on
+  2026-12-13 each one's `latest` had another digest than the organization's. `jump-k3s` was not
+  affected, because it names the runtimes under the organization, so its rename covers them. The
+  `santa` and `self-santa` lines of `deploy/instances.yaml` also named the old repository: on
+  every `setup`, `provision.py` would have written it back over the name the sync page had
+  healed. All of these now use the organization's names. The other `kevin-cazal` repositories
+  have not moved and keep their names. §14 and §21 keep the owner they had when written.
+- **Dated sections keep the old names.** §31, §50 and §51 cite `Manta-Epitech-Academy/jump#…` as
+  they were written. They are records of a moment, not links to follow to work. Everything else uses
+  the new names: README, CLAUDE.md, the docs, `docker-compose.yml` and
+  `tools/build_runtime.sh`.
+- Other repositories of the organization still name it in READMEs, comments and workflows
+  (`jump`, `jump-games`, `jump-sf-worker`, `workshop-metadata-tools`, `pypong_new`, the subjects).
+  They are their maintainers' to follow. `workshop-metadata-tools`' reusable workflow comes first,
+  because a caller that names it under the old owner breaks the day that name is taken.

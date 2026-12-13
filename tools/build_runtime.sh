@@ -28,14 +28,14 @@ case "$RUNTIME_ID" in
     KIND="vite"
     # The `_runtime` repository, not kevin-cazal/tic80-web-editor: that one
     # is archived (2026-09-15), this one is what production builds from.
-    SOURCE="https://github.com/kevin-cazal/tic80-web-editor_runtime.git"
+    SOURCE="https://github.com/EpitechAcademy/tic80-web-editor_runtime.git"
     # TIC-80 PRO must be compiled from source with Emscripten to get the
     # patched embed API — 20-40 minutes and several GB (see the repo's
     # docker/tic80.Dockerfile). The image its CI publishes already contains
     # that artifact, so the two WASM files are copied out of it instead of
     # recompiling. Set TIC80_WASM_FROM=local to use your own public/tic80/
     # build instead.
-    WASM_IMAGE="ghcr.io/kevin-cazal/tic80-web-editor_runtime:latest"
+    WASM_IMAGE="ghcr.io/epitechacademy/tic80-web-editor_runtime:latest"
     WASM_IMAGE_DIR="/usr/share/nginx/html/runtime/tic80/latest/tic80"
     WASM_FILES="tic80.js tic80.wasm"
     ;;
@@ -77,7 +77,7 @@ case "$RUNTIME_ID" in
     # (PLAN.md §21). This is the *port* — same app, plus the completion token it
     # reveals when a platform supplies a secret; upstream kevin-cazal/miniasm is
     # untouched and still runs standalone.
-    SOURCE="https://github.com/kevin-cazal/miniasm_runtime.git"
+    SOURCE="https://github.com/EpitechAcademy/miniasm_runtime.git"
     # No bundler: the repo root is the site. Its own script fetches Monaco and
     # Blockly into vendor/ — the port loads them relatively, so the workshop
     # keeps its editor in a room with no internet, and the dist works under any
@@ -91,7 +91,7 @@ case "$RUNTIME_ID" in
     # Runtime only — the workshop text lives in pacman-ghost-ai_new and is
     # rendered by CTFd. While this repo is private, cloning over https needs
     # `gh auth setup-git`; RUNTIME_SOURCE overrides it with an ssh URL.
-    SOURCE="https://github.com/kevin-cazal/pacman-ghost-ai_runtime.git"
+    SOURCE="https://github.com/EpitechAcademy/pacman-ghost-ai_runtime.git"
     # No bundler: the repo root is the site, and every URL in index.html is
     # relative, so it works unchanged under /runtime/<id>/<version>/. Monaco
     # and Fengari are not vendored — the same two scripts the repo's own Pages
@@ -110,7 +110,7 @@ case "$RUNTIME_ID" in
     # like tic80. Its vite.config.js sets `base: "./"`, so VITE_BASE is not
     # needed — every URL in the dist is relative and works under
     # /runtime/<id>/<version>/ as anywhere else.
-    SOURCE="https://github.com/Manta-Epitech-Academy/voxel-world_runtime.git"
+    SOURCE="https://github.com/EpitechAcademy/voxel-world_runtime.git"
     ;;
   *)
     echo "unknown runtime '$RUNTIME_ID' — add a case here" >&2

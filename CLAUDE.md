@@ -32,14 +32,14 @@ content/            GONE from this checkout, and not tracked on any branch — t
                     instance half cannot run here until that is reconciled.
 scripts/            phase*_validate.py — the regression suite, needs a FRESH instance
 docs/               CONTENT_CONVENTION.md — the authoring convention
-docker-compose.yml  ghcr.io/manta-epitech-academy/ctfd-custom on :8080 (8000/8001 are taken by ctfd_replication)
+docker-compose.yml  ghcr.io/epitechacademy/ctfd-custom on :8080 (8000/8001 are taken by ctfd_replication)
 frontend/           the early React mockup — superseded, kept for reference only
 PLAN.md             architecture + phased plan + decisions
 CLAUDE.md           this file
 ```
 
-No local CTFd checkout: the instance runs `ghcr.io/manta-epitech-academy/ctfd-custom`, built from
-[Manta-Epitech-Academy/ctfd-custom](https://github.com/Manta-Epitech-Academy/ctfd-custom) (a fork of
+No local CTFd checkout: the instance runs `ghcr.io/epitechacademy/ctfd-custom`, built from
+[EpitechAcademy/ctfd-custom](https://github.com/EpitechAcademy/ctfd-custom) (a fork of
 CTFd/CTFd, master) — that repo's Dockerfile bakes this plugin, its vendored deps, and `tools/` into
 the image via its own `workshop_platform` submodule.
 

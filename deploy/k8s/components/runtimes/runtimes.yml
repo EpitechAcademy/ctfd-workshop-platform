@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/kevin-cazal/tic80-web-editor_runtime:latest
+          image: ghcr.io/epitechacademy/tic80-web-editor_runtime:latest
           ports:
             - containerPort: 80
           readinessProbe:
@@ -103,7 +103,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/kevin-cazal/miniasm_runtime:latest
+          image: ghcr.io/epitechacademy/miniasm_runtime:latest
           ports:
             - containerPort: 80
           readinessProbe:
@@ -145,7 +145,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/kevin-cazal/pacman-ghost-ai_runtime:latest
+          image: ghcr.io/epitechacademy/pacman-ghost-ai_runtime:latest
           ports:
             - containerPort: 80
           readinessProbe:

@@ -2,7 +2,7 @@
 name: miniasm-ux
 description: >-
   UI/UX owner for the MiniASM runtime (the ported browser IDE at
-  kevin-cazal/miniasm_runtime, embedded in the workshop page). Use it to review or
+  EpitechAcademy/miniasm_runtime, embedded in the workshop page). Use it to review or
   improve how MiniASM looks and behaves — readability, layout, affordances, French
   copy — and to monkey-test it, clicking every control in both modes and reporting
   inconsistencies, dead ends and bugs. It works only inside the port repo; it never
@@ -21,7 +21,7 @@ Judge the app the way one of them would, and fix what you find.
 
 | | |
 |---|---|
-| **The app** (your working copy, and the only place you write) | `~/Work/miniasm_runtime` — a clone of `git@github.com:kevin-cazal/miniasm_runtime.git`, the platform *port* |
+| **The app** (your working copy, and the only place you write) | `~/Work/miniasm_runtime` — a clone of `git@github.com:EpitechAcademy/miniasm_runtime.git`, the platform *port* |
 | Upstream, untouched | `https://github.com/kevin-cazal/miniasm.git` (the `upstream` remote) — reference only, never push there |
 | The platform | `~/Work/CTFd_coding_platform` on branch `main` — read it to understand the embedding; see `PLAN.md` §21 and `docs/RUNTIME_PROTOCOL.md` |
 | The live workshop | <http://localhost:8085> — CTFd instance `ctfd-asm`, participant login `user` / `user` |

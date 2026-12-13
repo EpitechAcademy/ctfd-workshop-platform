@@ -9,7 +9,7 @@ Against a FRESH stock CTFd instance (docker compose up):
     solve the chain, and watch each next challenge appear
 
 Content is real: the 3 challenges are the first exercises of PyPong
-(github.com/Manta-Epitech-Academy/pypong_new), not invented material.
+(github.com/EpitechAcademy/pypong_new), not invented material.
 Flags are placeholders — Phase 0 validates progression, not validation.
 
 Usage: python3 scripts/phase0_validate.py [base_url]   (default http://localhost:8080)
