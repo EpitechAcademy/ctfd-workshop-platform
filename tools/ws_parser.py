@@ -148,6 +148,9 @@ class Exercise:
     token_id: str = ""
     order: int = 0            # source-reading position across the whole subject
     chapter: str = ""         # slug of the enclosing chapter ("" = document-level)
+    # The enclosing chapter's topology, `linear` outside any chapter. Decided
+    # once, here: the sync gates on it and the linter holds a document to one.
+    topology: str = "linear"
     requires: list = field(default_factory=list)   # explicit prerequisite slugs
     # Bonus work: unlocked like its neighbours, but it gates nothing and counts
     # towards nothing. Without this a subject with optional steps can never
@@ -812,6 +815,7 @@ def parse_subject(subject_dir):
                     resume_md=resume, hints=hints, quizzes=quizzes, meta=meta,
                     order=order,
                     chapter=chapter.slug if chapter else "",
+                    topology=chapter.topology if chapter else "linear",
                     requires=_requires_of(meta, wtitle),
                     optional=bool(meta.get("optional", False)),
                     validation=_validation_of(meta, defaults, wtitle),
