@@ -47,12 +47,13 @@ from flask import Blueprint, jsonify, request
 from flask_babel import gettext
 from sqlalchemy.exc import IntegrityError
 
-from CTFd.models import Challenges, ChallengeTopics, Solves, Topics, Users, db
+from CTFd.models import Challenges, Solves, db
 from CTFd.utils import get_config
 from CTFd.utils.decorators import authed_only
 from CTFd.utils.user import get_current_user, is_admin
 
 from .audience import DEFAULT, audience_of
+from . import stepkeys
 
 workshop_choices = Blueprint("workshop_choices", __name__)
 
@@ -81,8 +82,6 @@ POSITIVE = ("great", "good")
 # The row that counts the people who answered, whatever they picked.
 ANSWERED = "answered"
 
-STEP_TOPIC = "ws:"
-CONTENT_TOPIC = "ws-content:"
 CORE_RATING = re.compile(r"/api/v1/challenges/\d+/ratings/?")
 
 
@@ -149,16 +148,11 @@ def step_key(challenge_id):
     """`(content, step)` of a challenge, from the topics the sync wrote.
 
     A challenge made by hand has neither: it is filed under its id, in the
-    content the instance serves.
+    content the instance serves (stepkeys.py).
     """
-    values = [value for (value,) in
-              db.session.query(Topics.value)
-              .join(ChallengeTopics, ChallengeTopics.topic_id == Topics.id)
-              .filter(ChallengeTopics.challenge_id == challenge_id).all()]
-    step = next((v[len(STEP_TOPIC):] for v in values
-                 if v.startswith(STEP_TOPIC)), "#%d" % challenge_id)
-    content = next((v[len(CONTENT_TOPIC):] for v in values
-                    if v.startswith(CONTENT_TOPIC)), None)
+    values = stepkeys.topics([challenge_id])[challenge_id]
+    step = stepkeys.step_key(challenge_id, values)
+    content = stepkeys.content_of(values)
     if content is None:
         content = str(get_config("workshop_content") or "")
     return content[:64], step[:191]
