@@ -703,7 +703,7 @@ sync page — the example overlay carries it.
 ## The `ctfd-standalone` test image
 
 The `standalone` branch of ctfd-custom builds
-`ghcr.io/manta-epitech-academy/ctfd-standalone`, beside production's image and
+`ghcr.io/epitechacademy/ctfd-standalone`, beside production's image and
 with the same workflow (`ghcr-publish.yml`). The branch is `master` with two
 differences: its `workshop_platform` submodule points at the branch of this
 repository that carries the way in without Jump (PLAN.md §59 to §68), and its

@@ -2,8 +2,8 @@
 
 CTFd as the backend for a **workshop** — guided, ordered exercises for beginners, rather than a
 capture-the-flag. It is a CTFd **plugin** plus a content pipeline: nothing in CTFd's own source is
-modified, so upgrading CTFd is a new tag of `ghcr.io/manta-epitech-academy/ctfd-custom` (built from
-[Manta-Epitech-Academy/ctfd-custom](https://github.com/Manta-Epitech-Academy/ctfd-custom), master),
+modified, so upgrading CTFd is a new tag of `ghcr.io/epitechacademy/ctfd-custom` (built from
+[EpitechAcademy/ctfd-custom](https://github.com/EpitechAcademy/ctfd-custom), master),
 not a local checkout here.
 
 Built for and running a real programme: six workshops built from nine subjects, 145 exercises,
@@ -63,8 +63,8 @@ deploy/             instances.yaml + the nginx vhost templates
 PLAN.md             the design of record: 27 numbered decisions and why they went that way
 ```
 
-No local CTFd checkout: `docker-compose.yml` pulls `ghcr.io/manta-epitech-academy/ctfd-custom`,
-built from [Manta-Epitech-Academy/ctfd-custom](https://github.com/Manta-Epitech-Academy/ctfd-custom)
+No local CTFd checkout: `docker-compose.yml` pulls `ghcr.io/epitechacademy/ctfd-custom`,
+built from [EpitechAcademy/ctfd-custom](https://github.com/EpitechAcademy/ctfd-custom)
 (a fork of CTFd/CTFd, master) with this plugin, its vendored deps, and `tools/` already baked in —
 that repo's own `workshop_platform` submodule is what feeds the image build. It is also how a change
 here reaches the instances: a merged bump of that submodule publishes the image and restarts every
@@ -73,7 +73,7 @@ instance on the cluster.
 ## Getting started
 
 ```bash
-git clone https://github.com/Manta-Epitech-Academy/ctfd-workshop-platform workshop_platform
+git clone https://github.com/EpitechAcademy/ctfd-workshop-platform workshop_platform
 cd workshop_platform
 
 # A subject to import. They are separate repos; instances.yaml expects them here.
@@ -116,8 +116,8 @@ subjects in a strict chain).
 ## Two rules the code keeps
 
 - **Never edit CTFd core.** There is no local checkout of it here to edit — the instance runs
-  `ghcr.io/manta-epitech-academy/ctfd-custom`, built from the
-  [Manta-Epitech-Academy/ctfd-custom](https://github.com/Manta-Epitech-Academy/ctfd-custom) fork.
+  `ghcr.io/epitechacademy/ctfd-custom`, built from the
+  [EpitechAcademy/ctfd-custom](https://github.com/EpitechAcademy/ctfd-custom) fork.
   Everything custom is in `plugins/workshop/`, bind-mounted over the image's plugin dir.
 - **Platform strings are English, content is the audience's language.** Every string the platform
   emits into the CTFd UI is English until real internationalisation lands; the workshops themselves

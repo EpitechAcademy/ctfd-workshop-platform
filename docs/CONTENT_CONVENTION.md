@@ -9,9 +9,9 @@ That published `ws_parser.py` and `tools/ws_parser.py` here must stay identical 
 fails when they drift.
 
 Builds on the existing implementation:
-[`pypong_new`](https://github.com/Manta-Epitech-Academy/pypong_new) (example workshop),
-[`workshop-metadata-tools`](https://github.com/Manta-Epitech-Academy/workshop-metadata-tools)
-(schema 1.5 + validators), [`ref_comp`](https://github.com/Manta-Epitech-Academy/ref_comp)
+[`pypong_new`](https://github.com/EpitechAcademy/pypong_new) (example workshop),
+[`workshop-metadata-tools`](https://github.com/EpitechAcademy/workshop-metadata-tools)
+(schema 1.5 + validators), [`ref_comp`](https://github.com/EpitechAcademy/ref_comp)
 (competency framework + observables).
 
 ## 1. Requirements (from the maintainer)
@@ -112,7 +112,7 @@ documents:                  # reading order; replaces both documents[] and toc[]
   - intro.md
   - main.md
 
-skills_framework: "https://github.com/Manta-Epitech-Academy/ref_comp"  # pinned ref optional
+skills_framework: "https://github.com/EpitechAcademy/ref_comp"  # pinned ref optional
 ```
 
 ### 3.2b `cover:` — how a subject shows its face
@@ -933,10 +933,10 @@ workshop:
   summary: "Une journée game dev : PyPong pour démarrer, puis Santa Shooter."
 
 subjects:
-  - repo: Manta-Epitech-Academy/pypong
+  - repo: EpitechAcademy/pypong_subject
     ref: v2026.01          # tag or commit id — never a branch head for a session
     role: starter
-  - repo: Manta-Epitech-Academy/santa_shooter
+  - repo: EpitechAcademy/santa_shooter_subject
     ref: 8f3c2d1
     role: advanced
     order: 1               # optional; advanced subjects without order = free choice
