@@ -56,8 +56,8 @@ from .mode import is_self_serve
 # progress.py, so the admin report and the Jump outbox count what this page
 # renders rather than a second opinion of it. Aliased to the private names
 # this module already used, so its call sites are unchanged.
-from .progress import NON_TASK_KINDS, count_steps, counts
-from .progress import id_set as _id_set
+from .progress import count_steps, counts, is_note
+from .progress import free_ids as _free_ids
 from .progress import optional_ids as _optional_ids
 from .progress import ordered_challenges as _ordered_challenges
 from .runtime import declared_runtime
@@ -349,7 +349,7 @@ def _steps(user):
         unlocked = set(prereqs).issubset(solved)
         is_solved = c.id in solved
 
-        informational = getattr(c, "quiz_type", None) in NON_TASK_KINDS
+        informational = is_note(c)
         if not unlocked:
             state = LOCKED
         elif is_solved:
@@ -482,17 +482,6 @@ def _parts(steps, page_title=None):
                       "lead": _part_lead(members, category, page_title),
                       **_aggregate(members)})
     return parts
-
-
-def _free_ids():
-    """Steps belonging to a `topology: free` chapter — a menu, not a chain.
-
-    Membership comes from the sync rather than being inferred from the graph:
-    sharing a prerequisite does not mean two steps are alternatives (every
-    hostless quiz shares the intro gate with the first exercise), and guessing
-    it wrong costs the page its "you are here" marker.
-    """
-    return _id_set("workshop_free")
 
 
 def _final_step_id():
@@ -1010,7 +999,7 @@ def _routes_after(user, docs, doc):
         ids = set(other["challenge_ids"])
         todo = [c for c in ordered
                 if c.id in ids and c.id not in solved and c.id not in skipped
-                and getattr(c, "quiz_type", None) not in NON_TASK_KINDS]
+                and not is_note(c)]
         if not todo:
             continue
         left = True

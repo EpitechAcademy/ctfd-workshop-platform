@@ -24,8 +24,8 @@ says so. Hence a table, a retry ladder, and a page an instructor can look at.
 :884-885). A count taken inside `solve()` is therefore the count from *before*
 the solve, and may be a minute stale on top of that. Taking it here, from
 progress.py, is also what makes the numbers Jump receives the numbers the
-participant is reading on the page: the step counters, and the points that
-become their XP.
+participant is reading on the page: the step counters, the points that
+become their XP, and the parts with every step in them (§74).
 
 ## What the hook does not see
 
@@ -86,7 +86,7 @@ from CTFd.utils.decorators import admins_only
 from .accounts import delete_accounts
 from .jump import (JumpEvent, JumpLink, content_slug, derived_key, instance_slug, jump_keys,
                    requeue, server_origin, unverifiable_links)
-from .progress import points_for_user, progress_for_user
+from .progress import parts_for_user, points_for_user, progress_for_user
 
 CALLBACK_PATH = "/api/workshops/callback"
 ERASURES_PATH = "/api/workshops/erasures"
@@ -173,6 +173,14 @@ def build_payload(event, slug):
     `points` is what Jump grants as XP, one for one (§57). It is a recount
     like the rest, so a step whose value an author changes is repriced for a
     talent at their next solve, upwards or downwards.
+
+    `parts` is every part of the content, its topology, and every step in it
+    with its title and whether the talent solved it (§74,
+    `progress.parts_for_user`). Jump shows a linear part as steps and a free
+    one as challenges lit when solved, which the two counters cannot say.
+    Left out, not sent empty, on an instance whose sync recorded no parts:
+    an empty list would say the content has none. A Jump that predates the
+    key ignores it.
     """
     solved, total = progress_for_user(event.user_id)
     payload = {
@@ -186,6 +194,9 @@ def build_payload(event, slug):
     content = content_slug()
     if content:
         payload["contentSlug"] = content
+    parts = parts_for_user(event.user_id)
+    if parts is not None:
+        payload["parts"] = parts
     return payload
 
 

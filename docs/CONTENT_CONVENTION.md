@@ -248,9 +248,9 @@ Fields (all optional — an empty `<!-- ws: type: exercise -->` is a valid minim
 | `token_id` | `validation: token` only: the exercise's id **inside its runtime**, which is what the token is derived from | none |
 | `skills` | competency refs, slash notation `DOMAIN/SKILL/LEVEL` | none |
 | `obs` | observable ids from `ref_comp` (`slug.N`) | none |
-| `topology` | on `type: chapter`: `linear` \| `free` | `linear` |
+| `topology` | on `type: chapter`: `linear` \| `free`. A document is one or the other, never both (§3.11) | `linear` |
 | `requires` | explicit prerequisite ids, for cross-chapter gating | previous sibling (linear) / chapter entry (free) |
-| `optional` | on `type: exercise`: bonus work — unlocks with its neighbours, gates nothing, **counts towards no progress counter** (its `points` are still paid, in CTFd and in Jump) | `false` |
+| `optional` | on `type: exercise`: bonus work — unlocks with its neighbours, gates nothing, **counts towards no progress counter** (its `points` are still paid, in CTFd and in Jump). Jump still lists it with the other steps of its part, marked as a bonus | `false` |
 | `review` | instructor-led only: `non_blocking` \| `blocking` — whether an unreviewed submission gates progression (§3.5) | `non_blocking` |
 | `rewards` | open object for future extensions (badges, …) | none |
 
@@ -1122,6 +1122,20 @@ with no "N of M". So the closing step gates on the chapter entry too, and acknow
 the participant saying *"I'm done here"*. The cost is that a free chapter can be skipped
 wholesale by closing it immediately — acceptable for optional creative work, so do not put a
 chapter that must be completed behind `topology: free`.
+
+**A document is linear or free, never both.** A document is one card on the workshop index and
+one part on Jump, which shows a linear part as steps ("étape 3 sur 9") and a free part as
+challenges, each lit when it is solved. A part holding both has no honest way to be shown, so
+the linter refuses a document whose exercises sit in a linear chapter and in a free one. An
+exercise outside any chapter is linear: three steps written before a free chapter make the
+document mixed. Put the free chapter in a document of its own, as Santa Shooter does with its
+bootstrap (`starter1.md`) and its project (`partie2.md`). Two free chapters in one document are
+fine, and so are two linear ones.
+
+**A free challenge's title is an achievement.** Jump lists the challenges of a free part by their
+title and lights each one the talent validates, like a collection to complete. So the title names
+what the talent made: « Implémenter un boss », « Ciel étoilé », not « Étape 3 : le boss ». A
+linear step's title can stay a step title: Jump shows that part as a count of steps.
 
 **`optional: true`** marks bonus work. It unlocks like its neighbours and can be done at any
 point after that, but it **gates nothing** — the next step reaches past it — and it **counts

@@ -521,6 +521,13 @@ off, and Jump grants exactly that. So the step reads "25 XP" and its solve float
 scoreboard keeps "points": it sums the whole instance and takes hint costs off, so it is not a
 figure Jump shows.
 
+**Every callback describes the parts** (PLAN.md §74). `parts` lists each document of the content,
+its topology (`linear` or `free`, read off `workshop_free`), and every step in it with its key
+(`<subject>:<step>`, from `stepkeys.py`), its title, and whether the talent solved it. Jump shows
+a free part as its challenges, lit when solved, rather than as « étape X sur Y ». Notes and hidden
+rows are left out. The linter refuses a document that mixes linear and free exercises, so a part
+is always one or the other.
+
 **Jump has to declare both the host and the content** before it sends anyone. The same page
 prints the two calls to Jump's admin API that do it, one pair per key, built from the slug, the
 synced content and the address the page was opened at, so nobody retypes them (DEPLOY.md §6d).

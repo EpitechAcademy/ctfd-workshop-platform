@@ -31,9 +31,9 @@ import io
 
 from flask import Blueprint, Response, render_template
 
-from CTFd.models import Challenges, ChallengeTopics, Solves, Topics, Users, db
+from CTFd.models import Challenges, Solves, Users, db
 
-from . import choices
+from . import choices, stepkeys
 from .choices import StepFeedback
 from .page import _documents, _final_step_id
 from .scope import current_scope, participant_criteria, per_challenge
@@ -61,13 +61,9 @@ def _counts(scope):
 
 
 def _steps():
-    """step key -> challenge id, the way choices.py files a step."""
-    filed = dict(
-        db.session.query(Topics.value, ChallengeTopics.challenge_id)
-        .join(ChallengeTopics, ChallengeTopics.topic_id == Topics.id)
-        .filter(Topics.value.like(choices.STEP_TOPIC + "%")).all())
-    return {value[len(choices.STEP_TOPIC):][:191]: cid
-            for value, cid in filed.items()}
+    """step key -> challenge id, the way choices.py files a step: cut to the
+    width of its column."""
+    return {key[:191]: cid for key, cid in stepkeys.keyed_steps().items()}
 
 
 def _challenge_of(row, steps):
