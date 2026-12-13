@@ -199,6 +199,9 @@ class SyncJob:
             # GitHub knows the source by another name (source.resolve_ref).
             # The stored one is brought in line while the old name still
             # redirects, so this instance never depends on it (PLAN.md §74).
+            # Case counts here, unlike in source.renamed: a name that differs
+            # only in case is no move to log, but the stored one should still
+            # be GitHub's spelling.
             # Only the stored source: a one-off sync of another repo says
             # nothing about what this instance follows.
             stored = current_source()
