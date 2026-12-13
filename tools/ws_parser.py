@@ -1452,8 +1452,30 @@ def _lint_problems(subject_dir):
         if a not in [q.id for q in subject.quizzes]:
             problems.append(f"quiz_answers.yaml: {a!r} matches no quiz marker")
     problems.extend(_lint_prerequisites(subject))
+    problems.extend(_lint_topologies(subject))
     problems.extend(_notes_checks(subject_dir, subject)[0])
     return problems, subject
+
+
+def _lint_topologies(subject):
+    """A document is linear or free, never both (CONTENT_CONVENTION §3.11).
+
+    A document is one part on Jump, which shows a linear part as steps
+    ("étape 3 sur 9") and a free one as challenges, lit when solved. A part
+    holding both has no honest way to be shown. An exercise outside any
+    chapter is linear, so a few steps before a free chapter make it mixed.
+    """
+    problems = []
+    for doc in subject.documents:
+        first = {}
+        for ex in doc.exercises:
+            first.setdefault(ex.topology, ex.slug)
+        if len(first) > 1:
+            problems.append(
+                f"{doc.path}: mixes linear and free exercises ({first['linear']!r} "
+                f"is linear, {first['free']!r} is free). A document is one or the "
+                f"other: move the free chapter to a document of its own (§3.11)")
+    return problems
 
 
 def _lint_prerequisites(subject):
