@@ -217,9 +217,51 @@ def check_validation_modes():
     shutil.rmtree(root.parent, ignore_errors=True)
 
 
+def check_topologies():
+    """A document is linear or free, never both (CONTENT_CONVENTION §3.11).
+
+    Parser and linter behaviour, proved on a fixture like the validation modes
+    above: no deployed subject mixes the two, so none would show the refusal.
+    """
+    print("== Topologies (one per document) ==")
+    import ws_parser
+    root = Path(tempfile.mkdtemp()) / "fx"
+    root.mkdir(parents=True)
+    (root / "subject.yaml").write_text(
+        'schema_version: "2.0"\n'
+        'project: {name: FX, slug: fx, summary: s, entrypoint: intro.md}\n'
+        'platform: {validation_default: checkpoint, points_default: 10}\n'
+        'documents: [intro.md, main.md]\n')
+    (root / "intro.md").write_text("# FX\n\nIntro.\n")
+    linear = ("# Bootstrap\n\n## Un\n<!-- ws: {type: exercise, id: a} -->\n\nFaire.\n\n")
+    free = ("# Projet\n<!-- ws: {type: chapter, topology: free} -->\n\n"
+            "## Boss\n<!-- ws: {type: exercise, id: boss} -->\n\nFaire.\n\n"
+            "## Vagues\n<!-- ws: {type: exercise, id: vagues} -->\n\nFaire.\n\n")
+    (root / "main.md").write_text(linear + free + "## Fin\n\nMerci.\n")
+    topologies = {e.slug: e.topology for e in ws_parser.parse_subject(root).exercises}
+    check(topologies == {"a": "linear", "boss": "free", "vagues": "free"},
+          f"an exercise takes its chapter's topology, linear outside one ({topologies})")
+    problems = ws_parser.lint(root)
+    check(any("main.md: mixes linear and free" in p and "'a'" in p and "'boss'" in p
+              for p in problems),
+          "a document with a linear step and a free chapter is refused, naming both")
+    (root / "main.md").write_text(linear + "## Fin\n\nMerci.\n")
+    (root / "projet.md").write_text(free + "## Fin\n\nMerci.\n")
+    (root / "subject.yaml").write_text(
+        (root / "subject.yaml").read_text().replace("[intro.md, main.md]",
+                                                    "[intro.md, main.md, projet.md]"))
+    check(ws_parser.lint(root) == [], "and accepted once each part is a document of its own")
+    shutil.rmtree(root.parent, ignore_errors=True)
+
+
 def main():
-    check_static()
+    # The fixtures first: they test this repo's own parser and linter, and
+    # `check` stops at the first failure. Behind `check_static`, which compares
+    # with copies held in other repos, a drift there would keep them from
+    # running at all.
     check_validation_modes()
+    check_topologies()
+    check_static()
     run_setup()
 
     print("== Sync content/pypong ==")

@@ -35,7 +35,7 @@ CONFIG_LAST = "workshop_last_sync"
 GITHUB_API = "https://api.github.com"
 # Public repos, so no token: 60 requests an hour per IP, against 2 for a
 # subject and 8 for a workshop of two pinned as submodules: the wrapper's 2,
-# then for each pin its entry, its current name (PLAN.md §74) and its tarball.
+# then for each pin its entry, its current name (PLAN.md §75) and its tarball.
 # If that ever becomes a limit, a token config key is the fix (PLAN.md §26.6).
 HEADERS = {"Accept": "application/vnd.github+json",
            "User-Agent": "ctfd-workshop-plugin"}
@@ -132,7 +132,7 @@ def resolve_ref(repo, ref):
     was renamed, still answers under its old name through a redirect, and the
     answer's own `url` carries the new one. Everything after this call uses
     that name, so nothing past it leans on a redirect that ends the day
-    somebody registers the old name (PLAN.md §74). It costs no extra request.
+    somebody registers the old name (PLAN.md §75). It costs no extra request.
     """
     data = _get(f"{GITHUB_API}/repos/{repo}/commits/{ref}").json()
     message = ((data.get("commit") or {}).get("message") or "").split("\n")[0]

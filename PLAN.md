@@ -6225,7 +6225,131 @@ tools of the step in front of them.
   close, code highlighted, the dialog beside an open TIC-80 pane and on top of it, the pane's
   frame the same after closing.
 
-## 74. The move to EpitechAcademy (2026-12-13)
+## 74. Jump learns the parts (2026-12-13)
+
+Issue #102, for EpitechAcademy/jump#583. Subjects now have two kinds of parts (Edouard on
+17/11, Kevin on 18/11): a **bootstrap** of sequential steps, then a **projet** of free challenges,
+each hanging off the end of the bootstrap only. Jump shows one counter per activity, « étape X sur
+Y », from `solvedSteps` and `totalSteps`. On a free part it says nothing true: « 4 sur 6 » while
+one challenge is done and another is not. Jump wants to keep the counter for the bootstrap and
+show a free part as its challenges, each lit once validated. The callback sent no part, no step
+and no title.
+
+### 74.1 What the callback adds
+
+`parts`, built by `progress.parts_for_user` and sent by `build_payload`:
+
+```json
+"parts": [
+  {"slug": "starter1", "title": "Le jeu de base", "topology": "linear",
+   "steps": [{"key": "santa-shooter:intro-tic80", "title": "Découvrir TIC-80",
+              "solved": true, "optional": false, "free": false}, ...]},
+  {"slug": "partie2", "title": "Ton jeu, à toi", "topology": "free",
+   "steps": [{"key": "santa-shooter:fx-ciel-etoile", "title": "Ciel étoilé",
+              "solved": false, "optional": false, "free": true}, ...,
+             {"key": "santa-shooter:__outro__-partie2", "title": "Fin de l'atelier",
+              "solved": false, "optional": false, "free": false}]}
+]
+```
+
+- **A part is a document**: one card on the workshop index, one page, what Jump calls a part.
+  Not the challenge `category`, which the convention also calls a part: Santa Shooter's
+  bootstrap is one document with five categories. The list is `workshop_documents`
+  (`links.documents()`), and a part's steps are in board order, as on its page.
+- **Its topology is read, not stored again.** A part is `free` when it holds a step of
+  `workshop_free`, the sync's own record of free-chapter membership, already on every instance.
+  So the report needs no re-sync.
+- **Every step is listed**, solved or not, because the board shows what is left. Each says:
+  - `key`: `<subject>:<step>`, the sync's name for it (`stepkeys.py`), which feedback already
+    files under (§67). It is the same on every instance serving the content, unlike an id. A
+    challenge made by hand is `#<id>`.
+  - `title`: the challenge name, what the participant reads.
+  - `solved`: from the same memoized reader as the counters.
+  - `optional`, `free`: membership of `workshop_optional` and `workshop_free`.
+- **Left out:** a pure note (`info`: reading, never solved, counted nowhere), and a hidden row
+  (a content this instance no longer serves). So the report stays a recount of the content
+  served now, like `build_payload` already was. After a rotation the old steps are hidden, and
+  they are not in the report either.
+- **`parts` is left out**, not sent empty, when the sync recorded no documents: an empty list
+  would say the content has no parts. Same rule as `contentSlug` (§51.2).
+
+### 74.2 Decisions
+
+- **`optional` in the report.** Listed like any step and flagged. It is outside `solvedSteps`
+  and `totalSteps`, and outside any per-part counter Jump draws, by the rule the page counts
+  with (`progress.counts`). Its value is in `points`, because CTFd pays it (§57.2). In a free part
+  an optional challenge is still a challenge: akinator's bonus part is four optional ones.
+- **A free part's steps that are not its challenges** are listed with `free: false`. The sync
+  marks free only the exercises of a free chapter (`resolve_prerequisites`), so that is:
+  - its closing step: acknowledging it is the participant saying they are done
+    (CONTENT_CONVENTION §3.11), not a challenge;
+  - a quiz, hosted by a challenge or standing alone: it checks what a challenge taught;
+  - the subject's introduction, when the sync folds it into this part (a subject of one part,
+    or an advanced subject of a workshop).
+
+  Jump draws its board from the `free` steps, so « 3 défis réussis » never counts « Fin de
+  l'atelier », a quiz, or the introduction. `free: false` says "not a challenge", nothing more:
+  Jump cannot take it for "the closing step".
+- **A part is linear or free, never both** (the rule Edouard and Kevin set). It is caught before
+  it reaches an instance: `ws_parser._lint_topologies` refuses a document whose exercises sit in
+  both topologies, and an exercise outside any chapter is linear. The sync lints first, so such
+  a subject is never imported. No deployed subject breaks it: the nine subjects `deploy/instances.yaml`
+  reaches, alone or inside a workshop, were parsed on 2026-12-13 and none mixes the two. To make that
+  rule hold in one place, the parser now gives each exercise its `topology`, and
+  `resolve_prerequisites` reads it rather than rebuilding the map.
+- **A step on no part page is in no part.** The introduction the index shows above its cards
+  (`workshop_intro_step`) is one. It still counts in `totalSteps`, so the counters can count a
+  step no part lists.
+
+### 74.3 Rejected
+
+- **Describing a mixed part in the report.** Jump would have to draw something for it, and
+  there is no right thing to draw. Refusing it at lint costs an author one document split.
+- **Storing the topology per document in `workshop_documents`.** A second record of what
+  `workshop_free` already says, and a re-sync on every instance before the report is complete.
+- **A per-step kind vocabulary** (exercise, quiz, closing, intro). Jump needs to know which steps
+  are a free part's challenges, and `free` says exactly that.
+- **Sending CTFd ids.** They differ between two session instances of one content, and Jump files
+  progress per content (§51).
+
+### 74.4 Authors
+
+CONTENT_CONVENTION §3.11 now says both things an author has to know: a document is linear or
+free, and a free challenge's title is what the talent sees on Jump as an achievement, so it names
+the result (« Implémenter un boss ») rather than a position (« Étape 3 : ... »). A linear step's
+title can stay a step title (Kevin, 18/11).
+
+### 74.5 Deploy
+
+The plugin only: no migration, no re-sync. Jump's callback route validates the keys it knows and
+ignores the others, so `parts` is safe before #583 reads it. The lint rule applies from each
+instance's next sync. The parser's published copy in workshop-content-tools does not have it yet
+(the two copies already differed before this), so a subject repo's own CI will not refuse a mixed
+document until it is pushed there.
+
+### 74.6 Checked
+
+On two throwaway local instances built from ctfd-custom with this checkout:
+
+- `scripts/jump_check.py` ALL GREEN with Santa Shooter synced. The new section describes two
+  parts of the check's own steps (linear, then free with an optional challenge and a closing
+  step, plus a note and a hidden step that must not appear). It asserts the exact `parts`, then
+  matches each step's `solved` against the `data-state` of the participant's part page.
+- `scripts/feedback_check.py` ALL GREEN, for the step-key reader both now share.
+- `scripts/workshop_check.py` ALL GREEN on a fresh instance holding Back to Epitech. It needed a
+  local copy that reads the instance's admin password and tolerates an unset
+  `workshop_runtime`. Both are limits of the script, not of this change.
+- The report on Santa Shooter: `starter1` linear with 13 steps, its bonus `optional`; `partie2`
+  free with 21 challenges and its closing step `free: false`. Back to Epitech: seven linear
+  parts and `akinator-bonus` free, all optional.
+- The `check_topologies` fixture in `phase2_validate.py`, run on its own.
+
+### 74.7 Not verified
+
+- Jump reading `parts`: that is #583.
+- `phase2_validate.py` end to end: its instance half still syncs `content/pypong`, absent here.
+
+## 75. The move to EpitechAcademy (2026-12-13)
 
 Issue #104. The `Manta-Epitech-Academy` organization became `EpitechAcademy`. It is a rename, not
 a transfer: `ctfd-custom` keeps repository id 1256293615 and its owner id is still 201575976,

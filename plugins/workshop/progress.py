@@ -27,6 +27,10 @@ its value, and the points are what CTFd pays. A note is worth 0 by
 construction, so leaving it in changes nothing. Only the hidden rows are out:
 they belong to a content this instance no longer serves.
 
+The outbox also reports the parts (PLAN.md §74, `parts_for_user`): every step
+of every part, so Jump can show a free part as challenges lit one by one rather
+than as a ratio that says nothing true about it.
+
 This module imports nothing from `page.py` — the dependency runs the other
 way, so the page, the admin report and the drainer can all reach it without a
 cycle and without a view being imported for its arithmetic.
@@ -36,6 +40,9 @@ import json
 from CTFd.models import Challenges
 from CTFd.utils import get_config
 from CTFd.utils.challenges import get_solve_ids_for_user_id
+
+from .links import documents
+from .stepkeys import step_keys
 
 # A pure note is text rather than work: it stays out of the progress counters
 # and never becomes the current step. `rating` is NOT in here on purpose — see
@@ -68,15 +75,33 @@ def optional_ids():
     return id_set("workshop_optional")
 
 
+def free_ids():
+    """Steps belonging to a `topology: free` chapter — a menu, not a chain.
+
+    Membership comes from the sync rather than being inferred from the graph:
+    sharing a prerequisite does not mean two steps are alternatives (every
+    hostless quiz shares the intro gate with the first exercise), and guessing
+    it wrong costs the page its "you are here" marker.
+    """
+    return id_set("workshop_free")
+
+
+def is_note(challenge):
+    """A pure note: text rather than work, never solved, counted nowhere.
+
+    A non-quiz challenge has no `quiz_type` at all, hence the defensive
+    getattr.
+    """
+    return getattr(challenge, "quiz_type", None) in NON_TASK_KINDS
+
+
 def counts(challenge, optional):
     """Does this step count towards progress?
 
     `optional` is passed in rather than read here so a caller iterating over a
-    board reads the config once instead of once per step. A non-quiz challenge
-    has no `quiz_type` at all, hence the defensive getattr.
+    board reads the config once instead of once per step.
     """
-    return (getattr(challenge, "quiz_type", None) not in NON_TASK_KINDS
-            and challenge.id not in optional)
+    return not is_note(challenge) and challenge.id not in optional
 
 
 def count_steps(steps):
@@ -127,3 +152,56 @@ def points_for_user(user_id):
     """
     solved = set(get_solve_ids_for_user_id(user_id))
     return sum(c.value or 0 for c in ordered_challenges() if c.id in solved)
+
+
+def parts_for_user(user_id):
+    """Every part of the content served now, every step in it, and which of
+    them one participant solved. None when the sync recorded no parts.
+
+    A part is a document of the subject: one card on the workshop index, one
+    page, and what Jump calls a part (« le bootstrap », « le projet »). Its
+    topology is `free` when it holds a step of a free chapter. The linter
+    holds a document to one topology (ws_parser `_lint_topologies`), so that
+    means its exercises are the free ones, and the set read here is the
+    sync's own record (`workshop_free`), already on every instance.
+
+    Each step says what Jump needs to draw it, and nothing it would have to
+    reinterpret:
+
+      key       `<subject>:<step>`, the sync's name for it (stepkeys.py). The
+                same on every instance serving the content; an id is not.
+      title     what the participant reads on the page.
+      solved    from the same memoized reader as the counters.
+      optional  bonus work: listed, outside every counter, paid in `points`.
+      free      one of the challenges of a free chapter. A free part also
+                lists the steps that are not challenges, with `free: false`:
+                its closing step, its quizzes, and the subject's introduction
+                when the sync folded it into this part (PLAN.md §74.2).
+
+    A pure note is left out: it is reading, never solved, counted nowhere.
+    So is a hidden row: it belongs to a content this instance no longer
+    serves. A step on no part page (the introduction the index shows above
+    its cards) is in no part, so `progress_for_user` may count a step that no
+    part lists.
+    """
+    docs = documents()
+    if not docs:
+        return None
+    challenges = ordered_challenges()
+    optional, free = optional_ids(), free_ids()
+    solved = set(get_solve_ids_for_user_id(user_id))
+    listed = {cid for doc in docs for cid in doc["challenge_ids"]}
+    keys = step_keys(c.id for c in challenges if c.id in listed)
+    parts = []
+    for doc in docs:
+        members = set(doc["challenge_ids"])
+        steps = [{"key": keys[c.id], "title": c.name, "solved": c.id in solved,
+                  "optional": c.id in optional, "free": c.id in free}
+                 for c in challenges if c.id in members and not is_note(c)]
+        parts.append({
+            "slug": doc["slug"],
+            "title": doc.get("title") or doc["slug"],
+            "topology": "free" if any(s["free"] for s in steps) else "linear",
+            "steps": steps,
+        })
+    return parts

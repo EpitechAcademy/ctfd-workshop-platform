@@ -252,13 +252,13 @@ def resolve_prerequisites(subject, intro_id, ex_ids, outro_ids):
     prev = intro_id           # the running predecessor, in board order
 
     for doc in subject.documents:
-        topology_of = {c.slug: c.topology for c in doc.chapters}
         # Where each chapter started, so `free` members can gate on it. A
         # document with no chapter markers behaves as one implicit linear
-        # chapter, which is what every pre-topology subject relies on.
+        # chapter, which is what every pre-topology subject relies on: the
+        # parser gives an exercise outside any chapter `topology: linear`.
         entry_of = {}
         for ex in doc.exercises:
-            topology = topology_of.get(ex.chapter, "linear")
+            topology = ex.topology
             if ex.chapter and ex.chapter not in entry_of:
                 entry_of[ex.chapter] = prev
             cid = ex_ids[ex.slug]

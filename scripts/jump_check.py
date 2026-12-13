@@ -20,6 +20,10 @@ answers the erasure question from a list this script writes.
 or naming one on an instance no sync has recorded a content on, is refused
 before any account exists, and every progress report names the content.
 
+§74 adds the parts: a report lists every part of the content and every step
+in it. The check describes two parts of its own steps, one linear and one
+free, and reads them back exactly, then against the participant's pages.
+
 One case is not an acceptance criterion but a regression: a label that already
 has accounts behind it cannot move to another key id. Both halves are checked,
 the ticket and the settings page, because provisioning writes the config
@@ -441,12 +445,13 @@ def page_counters(session, base):
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 
-def own_step(admin, name, value):
+def own_step(admin, name, value, kind="ack"):
     """A step of the check's own, worth `value`, deleted when the check ends.
 
     An `ack` quiz: a lone Submit button, solved without an answer, and through
     `QuizChallenge.solve()`, the hook that queues a row for Jump. No
-    prerequisite, so every account can solve it at once.
+    prerequisite, so every account can solve it at once. `kind="info"` makes
+    a pure note instead, which the parts must leave out.
 
     The content's own steps cannot stand in for it. A synced subject gates
     every step on its introduction, its only `ack`, worth 0: picking from the
@@ -454,7 +459,7 @@ def own_step(admin, name, value):
     """
     r = admin.api("POST", "/challenges", json={
         "name": f"{name} {RUN}", "category": "jumpcheck", "description": "-",
-        "value": value, "type": "quiz", "quiz_type": "ack", "quiz_spec": None,
+        "value": value, "type": "quiz", "quiz_type": kind, "quiz_spec": None,
         "quiz_answers": {}, "state": "visible"})
     step = (r.json().get("data") or {}).get("id") if r.status_code == 200 else None
     if step is None:
@@ -498,7 +503,16 @@ def main():
              "workshop_supervisor_code":
                  admin.config("workshop_supervisor_code") or "",
              "registration_visibility":
-                 admin.config("registration_visibility") or "public"}
+                 admin.config("registration_visibility") or "public",
+             # The parts the content synced here describes, replaced by the
+             # check's own for §74 and put back after.
+             "workshop_documents": admin.config("workshop_documents") or "",
+             "workshop_free": admin.config("workshop_free") or "",
+             "workshop_optional": admin.config("workshop_optional") or ""}
+    # Whether the content synced here has parts, so a report before §74's own
+    # are set is expected to carry them or not.
+    synced_parts = any(d.get("slug") and d.get("challenge_ids")
+                       for d in json.loads(saved["workshop_documents"] or "[]"))
     created = []
 
     def restore():
@@ -908,8 +922,10 @@ def main():
         check(call["path"] == "/api/workshops/callback",
               f"posted to the contract's path ({call['path']})")
         check(set(body) == {"instanceSlug", "contentSlug", "talentId",
-                            "solvedSteps", "totalSteps", "isComplete", "points"},
-              f"the payload is the agreed shape ({sorted(body)})")
+                            "solvedSteps", "totalSteps", "isComplete", "points",
+                            *(["parts"] if synced_parts else [])},
+              f"the payload is the agreed shape, with parts only when the "
+              f"content has some ({sorted(body)})")
         check(body["instanceSlug"] == SLUG and body["talentId"] == TALENT,
               "and names this instance and this talent")
         check(body["contentSlug"] == CONTENT,
@@ -982,6 +998,8 @@ def main():
     else:
         print("  (no row was sent to resend, skipped)")
 
+    check_parts(admin, base, participant, sink, user_a)
+
     # -- AC9 ---------------------------------------------------------------
     print("== a key id that is gone is dropped, not retried forever ==")
     r, orphan_session = enter(base, mint(KID_B, SECRET_B))
@@ -1002,6 +1020,101 @@ def main():
         print("  (the other key id's account was never created, skipped)")
 
     return finish()
+
+
+def page_states(session, base, slug):
+    """challenge id -> the state `/workshop/<slug>` renders for it."""
+    html = session.get(f"{base}/workshop/{slug}", timeout=30).text
+    return {int(cid): state for cid, state in
+            re.findall(r'data-challenge-id="(\d+)"\s+data-state="(\w+)"', html)}
+
+
+def check_parts(admin, base, participant, sink, user_a):
+    """§74: the report lists every part, its topology, and every step in it.
+
+    Two parts of the check's own steps, so what is asserted does not depend on
+    the content synced here: a linear one, and a free one whose closing step
+    is not one of its challenges. A note and a hidden step sit in them too,
+    and must not be listed. Board order is the id order here (no `position`),
+    so the steps are created in the order they are expected in.
+
+    The first step is filed the way the sync files one (PLAN.md §66), so the
+    report's `<subject>:<step>` key is read back as well as the `#<id>` of a
+    step made by hand.
+    """
+    print("== the report lists every part and every step in it (§74) ==")
+    boot_a = own_step(admin, "jumpcheck boot a", 5)
+    synced = f"jumpcheck-{RUN}:boot-a"
+    r = admin.api("POST", "/topics", json={
+        "value": f"ws:{synced}", "type": "challenge", "challenge_id": boot_a})
+    topic = (r.json().get("data") or {}).get("topic_id") if r.status_code == 200 else None
+    if topic is None:
+        sys.exit(f"could not file a step the way the sync does: "
+                 f"HTTP {r.status_code} {r.text[:200]}")
+    atexit.register(lambda: admin.api("DELETE", f"/topics/{topic}"))
+    boot_b = own_step(admin, "jumpcheck boot b", 0)
+    note = own_step(admin, "jumpcheck note", 0, kind="info")
+    free_a = own_step(admin, "jumpcheck free a", 7)
+    free_b = own_step(admin, "jumpcheck free b", 3)
+    close = own_step(admin, "jumpcheck close", 0)
+    gone = own_step(admin, "jumpcheck gone", 0)
+    admin.api("PATCH", f"/challenges/{gone}", json={"state": "hidden"})
+    boot, project = f"jc-boot-{RUN}", f"jc-project-{RUN}"
+    admin.set_configs({
+        "workshop_documents": json.dumps([
+            {"slug": boot, "title": "Bootstrap", "route": f"workshop/{boot}",
+             "subject": "jumpcheck", "challenge_ids": [boot_a, boot_b, note]},
+            {"slug": project, "title": "Projet", "route": f"workshop/{project}",
+             "subject": "jumpcheck", "challenge_ids": [free_a, free_b, close, gone]}]),
+        "workshop_free": json.dumps([free_a, free_b, gone]),
+        "workshop_optional": json.dumps([free_b])})
+
+    attempt(participant, base, boot_a)
+    sink.clear()
+    attempt(participant, base, free_b)
+    call = waitfor(lambda: next(
+        (c for c in sink.received
+         if c["headers"].get("X-Idempotency-Key") == f"{user_a}:{free_b}"), None),
+        DRAIN_DEADLINE)
+    check(call is not None, "the solve of a free step reached the sink")
+    if call is None:
+        return
+    parts = json.loads(call["body"]).get("parts")
+
+    # key -> challenge id, for every step the report should list.
+    id_of = {synced: boot_a}
+
+    def step(cid, title, solved, optional=False, free=False, key=None):
+        key = key or f"#{cid}"
+        id_of[key] = cid
+        return {"key": key, "title": f"jumpcheck {title} {RUN}",
+                "solved": solved, "optional": optional, "free": free}
+
+    expected = [
+        {"slug": boot, "title": "Bootstrap", "topology": "linear",
+         "steps": [step(boot_a, "boot a", True, key=synced),
+                   step(boot_b, "boot b", False)]},
+        {"slug": project, "title": "Projet", "topology": "free",
+         "steps": [step(free_a, "free a", False, free=True),
+                   step(free_b, "free b", True, optional=True, free=True),
+                   step(close, "close", False)]},
+    ]
+    check(parts == expected,
+          f"the parts are the two described, in order, each step keyed, titled "
+          f"and marked; no note, no hidden step\n    got      {parts}"
+          f"\n    expected {expected}" if parts != expected else
+          "the parts are the two described, in order, each step keyed, titled "
+          "and marked; no note, no hidden step")
+    for part in parts or []:
+        states = page_states(participant, base, part["slug"])
+        # A key the check did not expect maps to None: a mismatch, not a crash
+        # that would skip every check after this one.
+        listed = {id_of.get(s["key"]): s["solved"] for s in part["steps"]}
+        shown = {cid: state == "done" for cid, state in states.items()
+                 if cid in listed}
+        check(shown == listed,
+              f"part {part['title']!r}: what is reported solved is what its page "
+              f"shows done ({shown} vs {listed})")
 
 
 def check_sessions(admin, base, sink, created):
