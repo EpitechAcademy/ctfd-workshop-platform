@@ -1037,9 +1037,21 @@ def check_parts(admin, base, participant, sink, user_a):
     is not one of its challenges. A note and a hidden step sit in them too,
     and must not be listed. Board order is the id order here (no `position`),
     so the steps are created in the order they are expected in.
+
+    The first step is filed the way the sync files one (PLAN.md §66), so the
+    report's `<subject>:<step>` key is read back as well as the `#<id>` of a
+    step made by hand.
     """
     print("== the report lists every part and every step in it (§74) ==")
     boot_a = own_step(admin, "jumpcheck boot a", 5)
+    synced = f"jumpcheck-{RUN}:boot-a"
+    r = admin.api("POST", "/topics", json={
+        "value": f"ws:{synced}", "type": "challenge", "challenge_id": boot_a})
+    topic = (r.json().get("data") or {}).get("topic_id") if r.status_code == 200 else None
+    if topic is None:
+        sys.exit(f"could not file a step the way the sync does: "
+                 f"HTTP {r.status_code} {r.text[:200]}")
+    atexit.register(lambda: admin.api("DELETE", f"/topics/{topic}"))
     boot_b = own_step(admin, "jumpcheck boot b", 0)
     note = own_step(admin, "jumpcheck note", 0, kind="info")
     free_a = own_step(admin, "jumpcheck free a", 7)
@@ -1069,13 +1081,19 @@ def check_parts(admin, base, participant, sink, user_a):
         return
     parts = json.loads(call["body"]).get("parts")
 
-    def step(cid, title, solved, optional=False, free=False):
-        return {"key": f"#{cid}", "title": f"jumpcheck {title} {RUN}",
+    # key -> challenge id, for every step the report should list.
+    id_of = {synced: boot_a}
+
+    def step(cid, title, solved, optional=False, free=False, key=None):
+        key = key or f"#{cid}"
+        id_of[key] = cid
+        return {"key": key, "title": f"jumpcheck {title} {RUN}",
                 "solved": solved, "optional": optional, "free": free}
 
     expected = [
         {"slug": boot, "title": "Bootstrap", "topology": "linear",
-         "steps": [step(boot_a, "boot a", True), step(boot_b, "boot b", False)]},
+         "steps": [step(boot_a, "boot a", True, key=synced),
+                   step(boot_b, "boot b", False)]},
         {"slug": project, "title": "Projet", "topology": "free",
          "steps": [step(free_a, "free a", False, free=True),
                    step(free_b, "free b", True, optional=True, free=True),
@@ -1089,7 +1107,9 @@ def check_parts(admin, base, participant, sink, user_a):
           "and marked; no note, no hidden step")
     for part in parts or []:
         states = page_states(participant, base, part["slug"])
-        listed = {int(s["key"][1:]): s["solved"] for s in part["steps"]}
+        # A key the check did not expect maps to None: a mismatch, not a crash
+        # that would skip every check after this one.
+        listed = {id_of.get(s["key"]): s["solved"] for s in part["steps"]}
         shown = {cid: state == "done" for cid, state in states.items()
                  if cid in listed}
         check(shown == listed,
