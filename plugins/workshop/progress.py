@@ -68,15 +68,33 @@ def optional_ids():
     return id_set("workshop_optional")
 
 
+def free_ids():
+    """Steps belonging to a `topology: free` chapter — a menu, not a chain.
+
+    Membership comes from the sync rather than being inferred from the graph:
+    sharing a prerequisite does not mean two steps are alternatives (every
+    hostless quiz shares the intro gate with the first exercise), and guessing
+    it wrong costs the page its "you are here" marker.
+    """
+    return id_set("workshop_free")
+
+
+def is_note(challenge):
+    """A pure note: text rather than work, never solved, counted nowhere.
+
+    A non-quiz challenge has no `quiz_type` at all, hence the defensive
+    getattr.
+    """
+    return getattr(challenge, "quiz_type", None) in NON_TASK_KINDS
+
+
 def counts(challenge, optional):
     """Does this step count towards progress?
 
     `optional` is passed in rather than read here so a caller iterating over a
-    board reads the config once instead of once per step. A non-quiz challenge
-    has no `quiz_type` at all, hence the defensive getattr.
+    board reads the config once instead of once per step.
     """
-    return (getattr(challenge, "quiz_type", None) not in NON_TASK_KINDS
-            and challenge.id not in optional)
+    return not is_note(challenge) and challenge.id not in optional
 
 
 def count_steps(steps):
