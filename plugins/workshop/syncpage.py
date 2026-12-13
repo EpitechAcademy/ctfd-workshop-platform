@@ -195,6 +195,17 @@ class SyncJob:
         self._tmp = tempfile.mkdtemp(prefix="workshop-sync-")
         info = materialize(self.repo, self.ref, self._tmp, log=self.note)
         self.commit = info["sha"]
+        if info["repo"] != self.repo:
+            # GitHub knows the source by another name (source.resolve_ref).
+            # The stored one is brought in line while the old name still
+            # redirects, so this instance never depends on it (PLAN.md §74).
+            # Only the stored source: a one-off sync of another repo says
+            # nothing about what this instance follows.
+            stored = current_source()
+            if stored["repo"] == self.repo:
+                set_source(info["repo"], stored["ref"])
+                self.note(f"source updated to {info['repo']}")
+            self.repo = info["repo"]
 
         if info["sidecars"]:
             self._collect_answers(info["sidecars"])
@@ -294,7 +305,7 @@ def _tip(source):
     value = {"sha": "", "message": "", "error": ""}
     if source["repo"]:
         try:
-            value["sha"], value["message"] = resolve_ref(source["repo"], source["ref"])
+            _, value["sha"], value["message"] = resolve_ref(source["repo"], source["ref"])
         except SourceError as exc:
             value["error"] = str(exc)
     _tip_cache[key] = {"at": time.time(), "value": value}

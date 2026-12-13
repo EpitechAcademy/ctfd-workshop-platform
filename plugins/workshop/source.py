@@ -34,8 +34,9 @@ CONFIG_LAST = "workshop_last_sync"
 
 GITHUB_API = "https://api.github.com"
 # Public repos, so no token: 60 requests an hour per IP, against 2 for a
-# subject and 5 for a workshop of two. If that ever becomes a limit, a token
-# config key is the fix (PLAN.md §26.6).
+# subject and 7 for a workshop of two pinned as submodules (5 before each pin
+# was resolved to its current name, PLAN.md §74). If that ever becomes a limit,
+# a token config key is the fix (PLAN.md §26.6).
 HEADERS = {"Accept": "application/vnd.github+json",
            "User-Agent": "ctfd-workshop-plugin"}
 TIMEOUT = 30
@@ -117,15 +118,31 @@ def _get(url, **kw):
     return r
 
 
+COMMIT_URL_RE = re.compile(r"/repos/(?P<repo>[^/]+/[^/]+)/commits/[0-9a-f]+$")
+
+
 def resolve_ref(repo, ref):
-    """(sha, subject line) for a branch, a tag or a sha.
+    """(repo, sha, subject line) for a branch, a tag or a sha.
 
     Resolved before fetching so the import records the commit it actually took,
     not the name of a branch that has moved since.
+
+    The repo returned is the name GitHub gives it today, which is not always
+    the one asked for: a renamed or transferred repository, or one whose owner
+    was renamed, still answers under its old name through a redirect, and the
+    answer's own `url` carries the new one. Everything after this call uses
+    that name, so nothing past it leans on a redirect that ends the day
+    somebody registers the old name (PLAN.md §74). It costs no extra request.
     """
     data = _get(f"{GITHUB_API}/repos/{repo}/commits/{ref}").json()
     message = ((data.get("commit") or {}).get("message") or "").split("\n")[0]
-    return data["sha"], message
+    match = COMMIT_URL_RE.search(data.get("url") or "")
+    return (match.group("repo") if match else repo), data["sha"], message
+
+
+def renamed(asked, actual):
+    """True when GitHub knows `asked` by another name, not merely other case."""
+    return asked.lower() != actual.lower()
 
 
 def submodule_pin(repo, sha, path):
@@ -217,7 +234,10 @@ def materialize(repo, ref, dest, log=print):
     Returns {kind, dir, repo, sha, message, subjects[], sidecars[]} — `dir` is
     what to hand tools/sync_subject.py or tools/sync_workshop.py.
     """
-    sha, message = resolve_ref(repo, ref)
+    asked = repo
+    repo, sha, message = resolve_ref(asked, ref)
+    if renamed(asked, repo):
+        log(f"moved on GitHub: {asked} -> {repo}")
     log(f"{repo}@{ref} -> {sha[:7]} {message}"[:200])
     root = fetch_tree(repo, sha, os.path.join(dest, "root"))
 
@@ -266,11 +286,23 @@ def materialize(repo, ref, dest, log=print):
         if sub_ref == "submodule":
             path = entry.get("path") or sub_repo.split("/")[-1]
             sub_repo_pinned, sub_sha = submodule_pin(repo, sha, path)
-            if sub_repo_pinned != sub_repo:
-                log(f"  note: {path} pins {sub_repo_pinned}, manifest says {sub_repo}")
-            sub_repo, sub_ref_label = sub_repo_pinned, f"submodule {sub_sha[:7]}"
+            # `.gitmodules` is text the wrapper wrote, possibly before a rename;
+            # the API echoes it as is. One more request turns it into the name
+            # GitHub uses today, the same way the `ref:` branch below does, and
+            # the manifest is compared with that name rather than the text.
+            current, _, _ = resolve_ref(sub_repo_pinned, sub_sha)
+            if renamed(sub_repo_pinned, current):
+                log(f"  note: {path} pins {sub_repo_pinned}, GitHub moved it to {current}")
+            if renamed(sub_repo, current):
+                log(f"  note: {path} pins {current}, manifest says {sub_repo}")
+            sub_repo, sub_ref_label = current, f"submodule {sub_sha[:7]}"
         else:
-            sub_sha, _ = resolve_ref(sub_repo, sub_ref)
+            sub_asked = sub_repo
+            sub_repo, sub_sha, _ = resolve_ref(sub_asked, sub_ref)
+            if renamed(sub_asked, sub_repo):
+                # The import goes on under the new name; the manifest is the
+                # workshop repo's file, so the fix is a commit there.
+                log(f"  note: manifest says {sub_asked}, GitHub moved it to {sub_repo}")
             sub_ref_label = f"{sub_ref} {sub_sha[:7]}"
         name = sub_repo.split("/")[-1]
         log(f"  {name}: {sub_ref_label}")
