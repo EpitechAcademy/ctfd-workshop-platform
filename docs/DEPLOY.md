@@ -774,7 +774,7 @@ in.
   access to any checkout, and no way to push. Editing content still happens in
   the subject repo on your machine.
 - **Unauthenticated GitHub allows 60 requests an hour per IP.** A sync costs two
-  for a subject and five for a workshop of two submodules. Ten instances syncing
+  for a subject and eight for a workshop of two submodules. Ten instances syncing
   in a loop would hit it; nothing else will.
 - **Renaming a content slug orphans a challenge**, solves and all — the sync
   keys on the Topic `ws:<subject>:<slug>`. Rename the Topic first, do not

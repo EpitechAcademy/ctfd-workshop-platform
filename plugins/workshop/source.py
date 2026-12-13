@@ -34,9 +34,9 @@ CONFIG_LAST = "workshop_last_sync"
 
 GITHUB_API = "https://api.github.com"
 # Public repos, so no token: 60 requests an hour per IP, against 2 for a
-# subject and 7 for a workshop of two pinned as submodules (5 before each pin
-# was resolved to its current name, PLAN.md §74). If that ever becomes a limit,
-# a token config key is the fix (PLAN.md §26.6).
+# subject and 8 for a workshop of two pinned as submodules: the wrapper's 2,
+# then for each pin its entry, its current name (PLAN.md §74) and its tarball.
+# If that ever becomes a limit, a token config key is the fix (PLAN.md §26.6).
 HEADERS = {"Accept": "application/vnd.github+json",
            "User-Agent": "ctfd-workshop-plugin"}
 TIMEOUT = 30

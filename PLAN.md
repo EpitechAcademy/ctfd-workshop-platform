@@ -6275,7 +6275,8 @@ repositories under our old links.
   repository's file, not the instance's, so it gets a note in the log and the import goes on
   under the new name. A submodule pin is resolved the same way, since `.gitmodules` is text the
   wrapper wrote, possibly before a rename. That is one more request per pinned subject: a workshop
-  of two submodules now costs 7 requests against the 60 an hour of §26.6, not 5.
+  of two submodules now costs 8 requests against the 60 an hour of §26.6, not 6. (§26.6 says 5:
+  it counted one request short, since the wrapper takes 2 and each subject took 2.)
 - **GitHub throttles the image's client before the hourly quota.** While checking this, the
   image's Python client got `429 This endpoint is temporarily being throttled` with 40 of its 60
   requests left. It came first on the old and lowercase names and then on the canonical one,
