@@ -255,9 +255,13 @@ def check_topologies():
 
 
 def main():
-    check_static()
+    # The fixtures first: they test this repo's own parser and linter, and
+    # `check` stops at the first failure. Behind `check_static`, which compares
+    # with copies held in other repos, a drift there would keep them from
+    # running at all.
     check_validation_modes()
     check_topologies()
+    check_static()
     run_setup()
 
     print("== Sync content/pypong ==")
