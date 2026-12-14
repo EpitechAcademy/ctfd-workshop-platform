@@ -40,13 +40,14 @@
   function followStep(step) {
     if (!step || !window.AsmArena || !window.AsmArena.setMatch) return;
     var steps = params.steps || {};
-    var match = steps[step.name] || null;
-    if (!match) {
+    // "*" holds the settings of every step not listed; a listed step overrides them
+    var match = Object.assign({}, steps["*"] || {}, steps[step.name] || {});
+    if (!steps[step.name]) {
       // a bot step with no explicit setting: the bot is its token_id
       var ex = (params.exercises || {})[String(step.id)];
-      if (ex) match = { bot: parseInt(ex, 10) };
+      if (ex) match.bot = parseInt(ex, 10);
     }
-    if (match) window.AsmArena.setMatch(match);
+    if (Object.keys(match).length) window.AsmArena.setMatch(match);
   }
 
   window.addEventListener("aa:jeton", function (ev) {
