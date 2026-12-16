@@ -881,6 +881,11 @@ gives way to a player: play/pause, a progress bar with a tick at each chapter, a
 that jump to the previous or next state; space and the arrow keys do the same. The `alt` of the
 image is the caption. The marker goes on the line right after its image, and nowhere else.
 
+The video starts on its own, muted and looping, once half of it is on screen, and pauses when it
+leaves, as the animated image it replaces did. A participant who pauses it keeps it paused; with
+`prefers-reduced-motion`, it waits for a click. So a short demo of the expected result, filmed in
+the app, plays like a short video, with nothing to press.
+
 | Key | Meaning |
 |---|---|
 | `src` | the video, `.webm` (VP9) or `.mp4`, a path relative to the document. Required. |

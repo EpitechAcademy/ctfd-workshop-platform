@@ -285,7 +285,9 @@ Tokens ported verbatim from `jump`: `--epi-ease-standard` `cubic-bezier(0.2,0,0,
 reveals only.
 
 `prefers-reduced-motion` is opted out of **once**, globally, rather than at each call site, so a new
-animation cannot forget it. It sets a near-zero duration rather than `animation: none`: an animation
+animation cannot forget it. The one exception is a video, which CSS cannot hold back: the
+animation player (`assets/anim.js`) checks the media query itself and, when it matches, does not
+start a video on its own. It sets a near-zero duration rather than `animation: none`: an animation
 that never runs also never fires `animationend`, and anything that removes its own element on that
 event would leak instead. The reward float does exactly that.
 
