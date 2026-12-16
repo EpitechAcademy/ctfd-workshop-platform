@@ -1,0 +1,69 @@
+"""Check of the self-check lists (checklist.py, checklist.js, workshop.css), with no CTFd instance.
+
+    python3 scripts/checklist_check.py      # from the platform repository root
+"""
+import os
+import re
+import sys
+import types
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PLUGIN = os.path.join(ROOT, "plugins", "workshop")
+sys.path.insert(0, PLUGIN)
+# checklist.py only needs gettext from flask_babel: stub it.
+sys.modules.setdefault("flask_babel", types.SimpleNamespace(gettext=lambda s: s))
+from checklist import place_checklists  # noqa: E402
+
+failures = 0
+
+
+def check(name, cond):
+    global failures
+    print(("ok   " if cond else "FAIL ") + name)
+    failures += 0 if cond else 1
+
+
+def read(*parts):
+    with open(os.path.join(PLUGIN, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+# --- checklist.py: which lists become checklists
+tight = "<ul>\n<li>[ ] Un seul <code>h1</code>.</li>\n<li>[x] Six tailles.</li>\n</ul>"
+out = place_checklists(tight)
+check("a task list becomes a checklist", "data-ws-checklist" in out and out.count('class="ws-check-box"') == 2)
+check("[x] starts ticked", 'class="ws-check-box" checked' in out)
+check("inline code is kept", "<code>h1</code>" in out)
+check("the ready line starts hidden", 'role="status" hidden' in out and "Ready to submit this step" in out)
+check("the ready line carries no inline glyph (CSS draws it)", "<svg" not in out)
+
+loose = "<ul>\n<li>\n<p>[ ] Premier.</p>\n</li>\n<li>\n<p>[ ] Second.</p>\n</li>\n</ul>"
+check("a loose list (with <p>) is recognised", place_checklists(loose).count("ws-check-box") == 2)
+
+mixed = "<ul>\n<li>[ ] Une tâche.</li>\n<li>Un élément ordinaire.</li>\n</ul>"
+check("a mixed list is left alone", place_checklists(mixed) == mixed)
+
+plain = "<ul>\n<li>Rien à cocher.</li>\n</ul><p>Texte [ ] entre crochets.</p>"
+check("an ordinary list and brackets in prose are left alone", place_checklists(plain) == plain)
+
+two = tight + "<p>entre</p>" + tight
+check("two lists in one step", place_checklists(two).count("data-ws-checklist") == 2)
+
+# --- wiring
+check("page.py renders checklists in both halves of a step",
+      read("page.py").count("place_checklists(") == 2)  # description and description_after
+check("__init__.py loads checklist.js", "/plugins/workshop/assets/checklist.js" in read("__init__.py"))
+po = read("translations", "fr", "LC_MESSAGES", "messages.po")
+check("the ready line is translated", 'msgid "Ready to submit this step"\nmsgstr "Prêt à valider l\'étape"' in po)
+
+# --- design system (DESIGN.md, « Self-check lists »): tokens, not literals
+css = read("assets", "workshop.css")
+block = css[css.index("Self-check lists (checklist.py"):css.index("@keyframes ws-check-ready-in")]
+check("the boxes take the do-it accent", "accent-color: var(--ws-doit-accent)" in block)
+check("the ready line takes --bs-success", "color: var(--bs-success)" in block)
+check("no literal colour in the checklist styles", not re.search(r"#[0-9a-fA-F]{3,8}\b", block))
+check("only transform is transitioned", all("transform" in t for t in re.findall(r"transition:([^;]*);", block)))
+check("hover sits behind a fine pointer", "@media (hover: hover) and (pointer: fine)" in block)
+check("the ready glyph comes from CSS", '.ws-check-ready::before' in block and '"Font Awesome 6 Free"' in block)
+
+sys.exit(1 if failures else 0)

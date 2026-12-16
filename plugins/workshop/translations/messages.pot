@@ -710,3 +710,6 @@ msgstr ""
 msgid "your pick"
 msgstr ""
 
+#: checklist.py
+msgid "Ready to submit this step"
+msgstr ""
