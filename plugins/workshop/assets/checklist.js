@@ -2,7 +2,8 @@
  *
  * Purely a reading aid for the participant: nothing is sent to the server and
  * validation is unchanged. Ticks are kept in this browser's localStorage, per
- * page, step and line text, so a reload or a step re-fetched after a solve keeps them.
+ * account, page, step and line text, so a reload or a step re-fetched after a solve
+ * keeps them, and the next participant on a shared computer starts with none.
  * Look and states: workshop.css, « Self-check lists »; DESIGN.md says why.
  */
 (function () {
@@ -15,9 +16,12 @@
   }
   // Keyed by the line's own text, not its position: when an author edits a list, a tick
   // stays on the line it was given to, and a rewritten line starts unticked.
+  // The account first: two participants on one browser never share ticks.
+  // Same id runtime.js keys its workspace owner on.
+  function account() { return (window.init && window.init.userId) || 0; }
   function keyOf(list, box) {
     var text = box.closest(".ws-check-item").textContent.replace(/\s+/g, " ").trim();
-    return KEY + location.pathname + ":" + stepOf(list) + ":" + text;
+    return KEY + account() + ":" + location.pathname + ":" + stepOf(list) + ":" + text;
   }
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function write(key, on) {

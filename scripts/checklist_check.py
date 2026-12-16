@@ -53,6 +53,9 @@ check("two lists in one step", place_checklists(two).count("data-ws-checklist") 
 check("page.py renders checklists in both halves of a step",
       read("page.py").count("place_checklists(") == 2)  # description and description_after
 check("__init__.py loads checklist.js", "/plugins/workshop/assets/checklist.js" in read("__init__.py"))
+js = read("assets", "checklist.js")
+check("ticks are kept per account (two participants on one browser never share them)",
+      "window.init.userId" in js and "KEY + account()" in js)
 po = read("translations", "fr", "LC_MESSAGES", "messages.po")
 check("the ready line is translated", 'msgid "Ready to submit this step"\nmsgstr "Prêt à valider l\'étape"' in po)
 
