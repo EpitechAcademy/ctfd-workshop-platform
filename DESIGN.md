@@ -516,6 +516,38 @@ fall back to the wrong font.
 State is still icon AND word AND colour, never colour alone: the `visually-hidden` state word and
 the title attribute are untouched.
 
+## Self-check lists — progress the participant can see
+
+A `- [ ]` list in a step's do-it section is rendered as boxes the participant ticks while working
+(`checklist.py`, `assets/checklist.js`, styles in `workshop.css`). When every box is ticked, a line
+says « Prêt à valider l'étape ». The participant sees their own progress inside a step, line by
+line, instead of waiting for the instructor to tell them whether they are done.
+
+It is a reading aid, not a validation: no request, nothing stored server-side, ticks kept in the
+browser's `localStorage` (per page, step and line text, so a rewritten line starts unticked).
+Validation (checkpoint, quiz…) is exactly what it was.
+
+How it is drawn, and which rule of this file each choice follows:
+
+- **The boxes take the do-it accent** (`accent-color: var(--ws-doit-accent)`): the list lives in
+  the do-it frame, and a second accent inside it would compete with the frame. Native
+  checkboxes, so keyboard, focus and screen readers come from the browser.
+- **The ready line is a success state**, so it takes `--bs-success`: the ink green on a light
+  surface, the tech green on a dark one (see Tokens). No colour of its own.
+- **Its glyph comes from CSS** (Font Awesome solid, circle-check), as every state glyph does
+  (« State glyphs come from CSS, once »). State is also the word, never the colour alone.
+- **Pressed says so**: the box scales to 0.9 on `:active`; only `transform` is transitioned, over
+  `--epi-dur-fast`. The row's hover tint sits behind `(hover: hover) and (pointer: fine)`.
+- **A ticked line steps back** to `--bs-secondary-color`: still readable, no strike-through.
+- **The ready line appears** over `--epi-dur-base` with `--epi-ease-standard` (a state change,
+  not a brand reveal); the global reduced-motion opt-out covers it.
+- Radius: `--bs-border-radius` for the ready line, `-sm` for a row's hover tint.
+
+Only a list whose items **all** start with `[ ]` or `[x]` is converted: an ordinary list, or
+brackets in prose, are left alone.
+
+`scripts/checklist_check.py` checks the list's markup, its wiring and these token rules.
+
 ## Bootstrap limitations — read this before touching a color
 
 A root-variable remap does **not** reach everything. Bootstrap bakes several component classes
