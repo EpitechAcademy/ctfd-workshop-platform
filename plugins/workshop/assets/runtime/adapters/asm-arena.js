@@ -12,7 +12,7 @@
 (function () {
   var PROTOCOL = 1;
   var RUNTIME = "asm-arena";
-  var STORAGE_KEYS = ["aa.code", "aa.bot"];
+  var STORAGE_KEYS = ["aa.code", "aa.code.libre", "aa.bot", "aa.disposition"];
   var params = {};
 
   function send(msg) {
