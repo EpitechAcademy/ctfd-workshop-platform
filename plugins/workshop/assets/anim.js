@@ -13,11 +13,26 @@
  * chapters file is fetched and parsed here (a handful of lines) rather than
  * through <track>, whose cues only appear once the track is loaded and whose
  * timing of that differs per browser.
+ *
+ * It starts on its own, muted and looping, as the animated image it replaces
+ * did: once half of it is on screen, and it pauses when it leaves. Paused at
+ * its first frame, a demo looked like a still and nobody pressed play. A
+ * participant who pauses it (click, button, space, ‹ ›) keeps it paused until
+ * they play it again. With prefers-reduced-motion it waits for a click.
  */
 (function () {
   "use strict";
 
   var SELECTOR = ".challenge-desc .ws-anim, .challenge-hints .ws-anim, .ws-summary-body .ws-anim";
+
+  // One observer for every player on the page. Half on screen is "being
+  // watched"; a step folded away is not intersecting at all, so it stops too.
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var watcher = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.target.wsAnimInView) e.target.wsAnimInView(e.isIntersecting && e.intersectionRatio >= 0.5);
+    });
+  }, { threshold: [0, 0.5] }) : null;
 
   function posterOf(anchor) {
     var prev = anchor.previousElementSibling;
@@ -149,9 +164,21 @@
       refresh();
     }
 
+    // Paused by the participant, as opposed to by scrolling away: it stays so.
+    var held = false;
+
     function toggle() {
-      if (video.paused) video.play().catch(function () {}); else video.pause();
+      if (video.paused) { held = false; video.play().catch(function () {}); }
+      else { held = true; video.pause(); }
       refresh();
+    }
+
+    function inView(on) {
+      if (on && video.paused && !held && !(reduceMotion && reduceMotion.matches)) {
+        video.play().catch(function () {});
+      } else if (!on && !video.paused) {
+        video.pause();
+      }
     }
 
     function jump(delta) {
@@ -161,6 +188,7 @@
       if (delta < 0 && i >= 0 && video.currentTime - cues[i].start > 1) delta = 0;
       var target = Math.max(0, Math.min(cues.length - 1, i + delta));
       seek(cues[target].start);
+      held = true;  // stepping through states is reading them: no restart under the reader
       video.pause();
       refresh();
     }
@@ -213,6 +241,9 @@
       console.warn("workshop: animation not played, the image stays:", spec.src);
       figure.classList.add("ws-anim-failed");
     });
+
+    figure.wsAnimInView = inView;
+    if (watcher) watcher.observe(figure);
 
     if (spec.chapters) {
       fetch(spec.chapters).then(function (r) { return r.ok ? r.text() : ""; }).then(function (text) {
