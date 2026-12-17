@@ -87,6 +87,8 @@ check("ticks are kept per account (two participants on one browser never share t
 po = read("translations", "fr", "LC_MESSAGES", "messages.po")
 check("the ready line is translated", 'msgid "Ready to submit this step"\nmsgstr "Prêt à valider l\'étape"' in po)
 
+check("an author's [x] the participant unticks is remembered",
+      "box.defaultChecked" in js and 'kept === "0"' in js)
 check("a tick is keyed by its own line, not by what the item holds under it",
       'box.closest(".ws-check").textContent' in js)
 

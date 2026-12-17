@@ -25,8 +25,13 @@
     return KEY + account() + ":" + location.pathname + ":" + stepOf(list) + ":" + text;
   }
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function write(key, on) {
-    try { if (on) localStorage.setItem(key, "1"); else localStorage.removeItem(key); } catch (e) { /* private mode */ }
+  // Only a difference from what the author wrote is kept: "1" ticked, "0" unticked
+  // (a line written `[x]` that the participant unticked stays unticked).
+  function write(key, box) {
+    try {
+      if (box.checked === box.defaultChecked) localStorage.removeItem(key);
+      else localStorage.setItem(key, box.checked ? "1" : "0");
+    } catch (e) { /* private mode */ }
   }
 
   function refresh(list) {
@@ -45,9 +50,11 @@
     if (list.dataset.wsReady) return;
     list.dataset.wsReady = "1";
     list.querySelectorAll(".ws-check-box").forEach(function (box) {
-      if (read(keyOf(list, box)) === "1") box.checked = true;
+      var kept = read(keyOf(list, box));
+      if (kept === "1") box.checked = true;
+      else if (kept === "0") box.checked = false;
       box.addEventListener("change", function () {
-        write(keyOf(list, box), box.checked);
+        write(keyOf(list, box), box);
         refresh(list);
       });
     });
