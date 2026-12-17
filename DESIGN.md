@@ -549,7 +549,8 @@ brackets in prose, are left alone.
 Only an item's first line is its label. What follows in the item (a paragraph, a code block, a
 sub-list) goes under it in `.ws-check-more`, outside the `<label>`: selecting code there must not
 tick the box. A task list nested in a task item adds boxes to the same checklist, under the one
-ready line.
+ready line. On a validated step (`.ws-step.ws-done`) the ready line is not shown: "ready to
+submit" is no longer true there; the ticks stay.
 
 `scripts/checklist_check.py` checks the list's markup, its wiring and these token rules.
 

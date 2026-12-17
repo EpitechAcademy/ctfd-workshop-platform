@@ -178,6 +178,7 @@ le navigateur : la validation de l'étape (code de l'encadrant, quiz…) ne chan
   paragraphe, un bloc de code, une sous-liste) s'affiche en dessous.
 - Une sous-liste de tâches donne des cases de la même liste : il faut tout cocher, sous-tâches
   comprises, pour voir « Prêt à valider l'étape ».
+- Une fois l'étape validée, la ligne « Prêt à valider l'étape » disparaît. Les coches restent.
 
 ### Les indices
 

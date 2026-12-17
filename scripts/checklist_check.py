@@ -100,6 +100,8 @@ check("the ready line takes --bs-success", "color: var(--bs-success)" in block)
 check("no literal colour in the checklist styles", not re.search(r"#[0-9a-fA-F]{3,8}\b", block))
 check("only transform is transitioned", all("transform" in t for t in re.findall(r"transition:([^;]*);", block)))
 check("hover sits behind a fine pointer", "@media (hover: hover) and (pointer: fine)" in block)
+check("a validated step no longer says it is ready to submit",
+      ".ws-step.ws-done .ws-check-ready { display: none; }" in css)
 check("the ready glyph comes from CSS", '.ws-check-ready::before' in block and '"Font Awesome 6 Free"' in block)
 
 sys.exit(1 if failures else 0)

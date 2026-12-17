@@ -1886,6 +1886,8 @@ html.ws-toolbox-dialog-on { overflow: hidden; }
   animation: ws-check-ready-in var(--epi-dur-base) var(--epi-ease-standard);
 }
 .ws-check-ready[hidden] { display: none; }
+/* A validated step is past "ready to submit": the ticks stay, the line goes. */
+.ws-step.ws-done .ws-check-ready { display: none; }
 /* Its glyph comes from CSS, like every state glyph (solid face: circle-check). */
 .ws-check-ready::before {
   content: "\f058";
