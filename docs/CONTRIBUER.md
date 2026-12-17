@@ -174,6 +174,10 @@ le navigateur : la validation de l'étape (code de l'encadrant, quiz…) ne chan
 - Toutes les lignes sont obligatoires. Un choix (« deux défis parmi quatre ») s'écrit en liste
   ordinaire au-dessus, et la case dit « Deux défis au moins marchent ».
 - Une liste dont un seul élément n'est pas une tâche reste une liste ordinaire.
+- Seule la première ligne d'une tâche est cochable. Ce qui suit dans le même élément (un autre
+  paragraphe, un bloc de code, une sous-liste) s'affiche en dessous.
+- Une sous-liste de tâches donne des cases de la même liste : il faut tout cocher, sous-tâches
+  comprises, pour voir « Prêt à valider l'étape ».
 
 ### Les indices
 

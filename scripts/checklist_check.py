@@ -49,6 +49,34 @@ check("an ordinary list and brackets in prose are left alone", place_checklists(
 two = tight + "<p>entre</p>" + tight
 check("two lists in one step", place_checklists(two).count("data-ws-checklist") == 2)
 
+# An item with more than its first line: the label holds that line only.
+block = ("<ul>\n<li>\n<p>[ ] Tape :</p>\n<pre><code>x = 1\n</code></pre>\n</li>\n"
+         "<li>\n<p>[ ] Second.</p>\n<p>Suite.</p>\n</li>\n</ul>")
+out = place_checklists(block)
+check("a code block or a second paragraph sits after the label, not in it",
+      '<span class="ws-check-text">Tape :</span></label><div class="ws-check-more"><pre>' in out
+      and '<span class="ws-check-text">Second.</span></label><div class="ws-check-more"><p>Suite.</p></div>' in out)
+check("the markup stays balanced", len(re.findall(r"<p[ >]", out)) == out.count("</p>") and out.count("<label") == 2)
+
+sub = "<ul>\n<li>[ ] A\n<ul>\n<li>un détail</li>\n</ul>\n</li>\n<li>[ ] B</li>\n</ul>"
+out = place_checklists(sub)
+check("a task list with an ordinary sub-list is a checklist, the sub-list kept under its line",
+      out.count("ws-check-box") == 2 and "<ul>\n<li>un détail</li>\n</ul>" in out and "[ ]" not in out)
+
+deep = "<ul>\n<li>[ ] A\n<ul>\n<li>[ ] A1</li>\n<li>[x] A2</li>\n</ul>\n</li>\n<li>[ ] B</li>\n</ul>"
+out = place_checklists(deep)
+check("nested task lists are boxes of one checklist, with one ready line",
+      out.count("ws-check-box") == 4 and out.count("data-ws-checklist") == 1
+      and out.count("ws-check-ready") == 1 and "[ ]" not in out and "[x]" not in out)
+
+under = "<ul>\n<li>Pour finir\n<ul>\n<li>[ ] A</li>\n</ul>\n</li>\n</ul>"
+out = place_checklists(under)
+check("a task list inside an ordinary list is a checklist of its own",
+      out.startswith("<ul>\n<li>Pour finir") and out.count("data-ws-checklist") == 1 and "[ ]" not in out)
+
+broken = "<ul>\n<li>[ ] A</li>\n<p>[ ] hors liste</p>"
+check("unbalanced author HTML is left as written", place_checklists(broken) == broken)
+
 # --- wiring
 check("page.py renders checklists in both halves of a step",
       read("page.py").count("place_checklists(") == 2)  # description and description_after
@@ -58,6 +86,9 @@ check("ticks are kept per account (two participants on one browser never share t
       "window.init.userId" in js and "KEY + account()" in js)
 po = read("translations", "fr", "LC_MESSAGES", "messages.po")
 check("the ready line is translated", 'msgid "Ready to submit this step"\nmsgstr "Prêt à valider l\'étape"' in po)
+
+check("a tick is keyed by its own line, not by what the item holds under it",
+      'box.closest(".ws-check").textContent' in js)
 
 # --- design system (DESIGN.md, « Self-check lists »): tokens, not literals
 css = read("assets", "workshop.css")

@@ -546,6 +546,11 @@ How it is drawn, and which rule of this file each choice follows:
 Only a list whose items **all** start with `[ ]` or `[x]` is converted: an ordinary list, or
 brackets in prose, are left alone.
 
+Only an item's first line is its label. What follows in the item (a paragraph, a code block, a
+sub-list) goes under it in `.ws-check-more`, outside the `<label>`: selecting code there must not
+tick the box. A task list nested in a task item adds boxes to the same checklist, under the one
+ready line.
+
 `scripts/checklist_check.py` checks the list's markup, its wiring and these token rules.
 
 ## Bootstrap limitations — read this before touching a color

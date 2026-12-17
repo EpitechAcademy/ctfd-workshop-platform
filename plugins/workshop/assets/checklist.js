@@ -20,7 +20,8 @@
   // Same id runtime.js keys its workspace owner on.
   function account() { return (window.init && window.init.userId) || 0; }
   function keyOf(list, box) {
-    var text = box.closest(".ws-check-item").textContent.replace(/\s+/g, " ").trim();
+    // The label alone: an item may also hold a code block or a sub-list.
+    var text = box.closest(".ws-check").textContent.replace(/\s+/g, " ").trim();
     return KEY + account() + ":" + location.pathname + ":" + stepOf(list) + ":" + text;
   }
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }

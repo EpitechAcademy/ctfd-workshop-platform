@@ -1868,7 +1868,11 @@ html.ws-toolbox-dialog-on { overflow: hidden; }
 }
 /* Done lines step back, in the theme's secondary text colour: still readable,
    no strike-through to read through. */
-.ws-checked .ws-check-text { color: var(--bs-secondary-color); }
+.ws-checked > .ws-check > .ws-check-text { color: var(--bs-secondary-color); }
+/* What an item holds after its first line (a code block, a sub-list): under
+   the text, outside the label, so a click there does not tick the box. */
+.ws-check-more { margin: 0.25rem 0 0.4rem calc(1.15rem + 0.6rem); }
+.ws-check-more > :last-child { margin-bottom: 0; }
 .ws-check-ready {
   display: flex;
   align-items: center;
