@@ -1831,6 +1831,75 @@ html.ws-toolbox-dialog-on { overflow: hidden; }
 .ws-quiz-box > .ws-quizset-q:first-child { margin-top: 0; }
 
 /* ------------------------------------------------------------------
+ * Self-check lists (checklist.py, assets/checklist.js).
+ * A `- [ ]` list in a step becomes boxes the participant ticks while working,
+ * and « Prêt à valider l'étape » once every box is. A reading aid only: no
+ * request, validation unchanged (DESIGN.md, « Self-check lists »).
+ * The list sits in the do-it frame, so the boxes take the frame's accent; the
+ * ready line is a success state, so it takes --bs-success (the ink green on a
+ * light surface, the tech green on a dark one) and no colour of its own.
+ * ------------------------------------------------------------------ */
+.ws-checklist { margin: 0.75rem 0 1rem; }
+.ws-checklist-items { list-style: none; padding-left: 0; margin: 0; }
+.ws-check-item { margin: 0.2rem 0; }
+.ws-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0 -0.4rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--bs-border-radius-sm, 0.5rem);
+  cursor: pointer;
+}
+.ws-check-box {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  accent-color: var(--ws-doit-accent);
+  cursor: pointer;
+  transition: transform var(--epi-dur-fast) var(--epi-ease-standard);
+}
+/* Everything that can be pressed says so: the box, as a button does. */
+.ws-check:active .ws-check-box { transform: scale(0.9); }
+.ws-check-box:focus-visible { outline: 2px solid var(--ws-doit-accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .ws-check:hover { background: color-mix(in oklab, var(--ws-doit-accent) 9%, transparent); }
+}
+/* Done lines step back, in the theme's secondary text colour: still readable,
+   no strike-through to read through. */
+.ws-checked > .ws-check > .ws-check-text { color: var(--bs-secondary-color); }
+/* What an item holds after its first line (a code block, a sub-list): under
+   the text, outside the label, so a click there does not tick the box. */
+.ws-check-more { margin: 0.25rem 0 0.4rem calc(1.15rem + 0.6rem); }
+.ws-check-more > :last-child { margin-bottom: 0; }
+.ws-check-ready {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--bs-border-radius, 0.75rem);
+  font-weight: 700;
+  color: var(--bs-success);
+  background: color-mix(in oklab, var(--bs-success) 12%, transparent);
+  animation: ws-check-ready-in var(--epi-dur-base) var(--epi-ease-standard);
+}
+.ws-check-ready[hidden] { display: none; }
+/* A validated step is past "ready to submit": the ticks stay, the line goes. */
+.ws-step.ws-done .ws-check-ready { display: none; }
+/* Its glyph comes from CSS, like every state glyph (solid face: circle-check). */
+.ws-check-ready::before {
+  content: "\f058";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  line-height: 1;
+}
+@keyframes ws-check-ready-in {
+  from { opacity: 0; transform: translateY(-0.25rem); }
+}
+
+/* ------------------------------------------------------------------
  * 3D scenes in place of stills (convention §3.8b, assets/scene.js).
  * The figure takes the image's slot: same dark mat, same radius, same height
  * cap, so a page mixing stills and scenes keeps one rhythm. The still stays

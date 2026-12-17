@@ -756,3 +756,7 @@ msgstr ""
 
 msgid "Your work is saved encrypted. Only your personal code can open it."
 msgstr "Ton travail est enregistré chiffré. Seul ton code personnel peut l'ouvrir."
+
+#: checklist.py
+msgid "Ready to submit this step"
+msgstr "Prêt à valider l'étape"

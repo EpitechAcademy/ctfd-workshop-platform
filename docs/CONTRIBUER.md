@@ -154,7 +154,38 @@ par défaut et n'a pas besoin d'être écrite.
 Attention : un chapitre `free` peut être fermé sans rien faire. Ne mettez pas en `free` un
 chapitre obligatoire.
 
+### La liste « À toi de jouer »
+
+Dans la section où le travail commence (`<!-- ws:doit -->`), une liste de tâches à la façon de
+GitHub devient une liste que le participant coche au fur et à mesure :
+
+```markdown
+### À toi de jouer
+<!-- ws:doit -->
+
+- [ ] Ajoute un paragraphe sous ton titre principal.
+- [ ] Une liste numérotée de trois éléments s'affiche, sans que tu tapes les numéros.
+```
+
+Quand tout est coché, la plateforme affiche « Prêt à valider l'étape ». Les coches restent dans
+le navigateur : la validation de l'étape (code de l'encadrant, quiz…) ne change pas.
+
+- Chaque ligne décrit ce que le participant fait, ou ce qu'il voit à l'écran.
+- Toutes les lignes sont obligatoires. Un choix (« deux défis parmi quatre ») s'écrit en liste
+  ordinaire au-dessus, et la case dit « Deux défis au moins marchent ».
+- Une liste dont un seul élément n'est pas une tâche reste une liste ordinaire.
+- Seule la première ligne d'une tâche est cochable. Ce qui suit dans le même élément (un autre
+  paragraphe, un bloc de code, une sous-liste) s'affiche en dessous.
+- Une sous-liste de tâches donne des cases de la même liste : il faut tout cocher, sous-tâches
+  comprises, pour voir « Prêt à valider l'étape ».
+- Une fois l'étape validée, la ligne « Prêt à valider l'étape » disparaît. Les coches restent.
+
 ### Les indices
+
+Les nouveaux sujets n'en mettent plus : ce qu'un indice apprend va dans la boîte à outils de
+l'étape (`<!-- ws:toolbox -->`, voir le
+[kit des contributeurs](https://github.com/EpitechAcademy/workshop-contributor-kit)). Le marqueur
+reste lu, pour les sujets qui en ont déjà.
 
 Un `<details>` normal, précédé d'un marqueur :
 

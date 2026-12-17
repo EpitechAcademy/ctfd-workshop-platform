@@ -261,6 +261,10 @@ def load(app):
     # An animation with controls (convention §3.8d): swaps a marked animated
     # image for a video player with chapters — see assets/anim.js.
     register_plugin_script(url="/plugins/workshop/assets/anim.js")
+    # Self-check lists: `- [ ]` items the participant ticks, and « Prêt à
+    # valider l'étape » once all are ticked — see checklist.py. Validation is
+    # unchanged; ticks stay in the browser. Styles in workshop.css.
+    register_plugin_script(url="/plugins/workshop/assets/checklist.js")
     # Branching next-challenge button + the Parcours path graph — see
     # assets/graph.js, backed by GET /api/v1/workshop/graph.
     register_plugin_script(url="/plugins/workshop/assets/graph.js")
